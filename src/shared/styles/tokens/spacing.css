@@ -1,0 +1,4 @@
+/* 간격 토큰. Tailwind 기본 간격을 쓰고, 필요한 것만 여기 더한다 */
+@theme {
+  --spacing-page: 1.25rem;
+}

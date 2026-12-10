@@ -1,0 +1,25 @@
+# 커밋 전 검사는 이곳 한 곳에서만 돈다(AI 훅에서 또 돌리지 않음).
+# 막는 검사는 고장 나면 막는 쪽으로 동작한다(도구·목록 파일이 없으면 실패).
+pre-commit:
+  parallel: true
+  jobs:
+    - name: 비밀키 검사(gitleaks 기본 규칙)
+      run: gitleaks git --staged --redact --no-banner --config .gitleaks.toml
+    - name: 금지어 검사(레포 밖 목록)
+      run: scripts/checks/forbidden.sh staged
+    - name: 사진 위치정보 지우기
+      glob:
+        - '*.{jpg,jpeg,JPG,JPEG,png,PNG,webp,WEBP,heic,HEIC}'
+      # 지운 사진을 다시 스테이징해야 지운 판이 커밋된다(stage_fixed는 pre-commit에서만 동작)
+      run: exiftool -gps:all= -overwrite_original {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: 커밋 메시지 형식(commitlint)
+      run: pnpm exec commitlint --edit {1}
+
+pre-push:
+  jobs:
+    - name: 금지어 검사(올릴 커밋 전체)
+      run: scripts/checks/forbidden.sh history

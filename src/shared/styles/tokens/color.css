@@ -1,0 +1,8 @@
+/* 색 토큰. 시안이 정해지면 바꾼다(지금 값은 임시) */
+@theme {
+  --color-paper: #fbfaf7;
+  --color-ink: #1d1d1f;
+  --color-paper-dark: #111214;
+  --color-ink-dark: #e9e9ec;
+  --color-accent: #3b5bdb;
+}

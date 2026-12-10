@@ -1,0 +1,25 @@
+---
+import { SettingsPanel } from '../../features/settings';
+
+const links = [
+  { href: '/study/', label: '공부' },
+  { href: '/works/', label: '작업물' },
+  { href: '/about/', label: '소개' },
+];
+---
+
+<header class="sticky top-0 z-40 border-b border-current/10 bg-[var(--color-paper)] dark:bg-[var(--color-paper-dark)]">
+  <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+    <nav aria-label="주요 메뉴" class="flex items-center gap-4">
+      <a href="/" class="font-bold">
+        whyukim
+      </a>
+      {links.map((l) => (
+        <a href={l.href} class="underline-offset-4 hover:underline">
+          {l.label}
+        </a>
+      ))}
+    </nav>
+    <SettingsPanel client:load />
+  </div>
+</header>

@@ -1,0 +1,4 @@
+# pnpm 11은 의존성의 설치 스크립트를 기본으로 막는다.
+# lefthook은 설치 스크립트로 git 훅을 깔기 때문에 허용한다.
+allowBuilds:
+  lefthook: true

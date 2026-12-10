@@ -1,0 +1,7 @@
+# 비밀키 검사: gitleaks 기본 규칙만 쓴다.
+# 금지어 규칙은 레포 밖 파일이라 여기서 불러오지 않는다.
+# (gitleaks는 한 설정에서 useDefault와 path를 같이 쓸 수 없다 → scripts/checks/forbidden.sh가 따로 한 번 더 돌린다)
+title = "whyukim site"
+
+[extend]
+useDefault = true

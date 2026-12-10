@@ -1,0 +1,4 @@
+/* 글꼴 토큰. Pretendard 직접 호스팅(동적 서브셋)은 아직 안 함 → docs/backlog.md */
+@theme {
+  --font-sans: 'Pretendard Variable', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}

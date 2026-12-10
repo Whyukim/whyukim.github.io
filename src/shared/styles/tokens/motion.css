@@ -1,0 +1,5 @@
+/* 움직임 토큰. GSAP 시간은 src/shared/transitions에 있고, CSS 전환은 이 값을 쓴다 */
+@theme {
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+}

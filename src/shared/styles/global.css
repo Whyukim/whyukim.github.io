@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+@import './tokens/color.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+@import './tokens/motion.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+html.dark {
+  background: var(--color-paper-dark);
+  color: var(--color-ink-dark);
+}
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+/* 덮고 걷기 막. 처음엔 화면 밖(아래)에 숨어 있다 */
+#transition-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-accent);
+  transform: translateY(100%);
+  pointer-events: none;
+}

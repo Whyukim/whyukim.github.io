@@ -1,0 +1,60 @@
+{
+  "name": "whyukim-site",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "html": "html-validate \"dist/**/*.html\"",
+    "check:fast": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "check:full": "pnpm check:fast && pnpm build && pnpm html && pnpm e2e"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
+    "@astrojs/sitemap": "3.7.7",
+    "@nanostores/react": "2.0.1",
+    "@swup/astro": "1.8.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "astro-expressive-code": "0.44.4",
+    "gsap": "3.15.1",
+    "nanostores": "1.5.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "swup": "4.10.0",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "eslint": "10.16.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-boundaries": "7.4.5",
+    "html-validate": "11.27.0",
+    "lefthook": "2.3.2",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

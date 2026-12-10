@@ -1,0 +1,33 @@
+---
+import BaseHead from '../../shared/head/BaseHead.astro';
+import Cover from '../../shared/ui/Cover.astro';
+import Header from '../header/Header.astro';
+import Footer from '../footer/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+---
+
+<html lang="ko">
+  <head>
+    <BaseHead title={title} description={description} />
+  </head>
+  <body class="min-h-screen font-sans">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-2">
+      본문으로 건너뛰기
+    </a>
+    <Header />
+    <!-- Swup은 이 안만 바꿔 끼운다. 머리글, 바닥글, 막은 그대로 남는다 -->
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <Cover />
+    <script>
+      import '../../shared/transitions/swup';
+    </script>
+  </body>
+</html>
