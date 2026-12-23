@@ -2,3 +2,12 @@
 # lefthook은 설치 스크립트로 git 훅을 깔기 때문에 허용한다.
 allowBuilds:
   lefthook: true
+
+# 보안 경고 때문에 바꾼 의존성. 위 패키지가 고친 판을 받으면 지운다(지운 뒤 pnpm audit로 확인).
+overrides:
+  # 플러그인을 만드는 사람용 명령에서만 쓰는 빌드 도구. 사이트에는 필요 없다
+  '@swup/plugin>microbundle': '-'
+  # svgo 4.1.0이 아직 예전 판을 찾는다
+  'svgo>css-select': '^7.0.0'
+  'svgo>css-what': '^8.1.0'
+  'css-select>domutils': '^4.1.0'
