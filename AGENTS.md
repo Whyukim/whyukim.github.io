@@ -27,13 +27,15 @@ AI 도구(Claude Code, Codex)가 이 레포에서 일할 때 지키는 규칙. �
 
 - 회사 이름, 회사 코드, 내부 주소·리소스 이름, 개인 연락처를 레포에 넣지 않는다
 - `.env*`, 금지어 목록(`~/.config/whyukim-site/`)을 읽거나 옮기지 않는다
-- 커밋 전 검사를 건너뛰지 않는다(`--no-verify`, `commit -n`, `LEFTHOOK=0`)
+- 커밋 전 검사를 건너뛰지 않는다(`--no-verify`, `commit -n`, `LEFTHOOK=0`). 끝낼 때 도는 검사가 실패하면 규칙을 끄지 말고 원인을 고친다
 - force push 하지 않는다
 - 화면이 바뀌는 PR은 사람이 눌러 보고 괜찮다고 한 뒤에만 합친다. 볼 화면이 없는 PR(문서, 패키지, 검사 장치)은 CI가 통과하면 AI가 합치고 알린다
 - View Transition API, Framer Motion, 관성 스크롤(Lenis 등)을 넣지 않는다(docs/adr/0001)
 - 도구 판·설정 이름은 기억으로 쓰지 않고 공식 문서로 확인한다
 
 ## 일하는 순서
+
+시작은 `start-work` 스킬, 마무리는 `verify-work` 스킬을 쓴다.
 
 1. 작업마다 브랜치를 만든다. 브랜치 이름 = `docs/changes/<작업 이름>/` 폴더 이름
 2. 작업 폴더에 requirements.md, design.md, tasks.md를 쓰고, 관련 `docs/specs/`를 읽는다
