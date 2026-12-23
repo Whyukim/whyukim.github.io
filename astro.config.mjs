@@ -9,6 +9,7 @@ import tailwindcss from '@tailwindcss/vite';
 import icon from 'astro-icon';
 import { satteri } from '@astrojs/markdown-satteri';
 import { readFileSync } from 'node:fs';
+import csp from './scripts/csp.mjs';
 import { prosePlugin } from './src/shared/markdown/plugin.mjs';
 
 // 시험용 글을 넣은 판은 다른 폴더에 만든다. 배포는 dist만 쓴다
@@ -40,6 +41,7 @@ export default defineConfig({
     react(),
     icon(),
     sitemap({ filter: isRealPage }),
+    csp(),
     swup({
       theme: false, // 움직임은 GSAP(src/shared/transitions)이 한다
       containers: ['#main'], // id를 swup으로 두면 window.swup과 부딪힌다

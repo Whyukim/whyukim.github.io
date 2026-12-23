@@ -41,6 +41,7 @@ import Icon from './Icon.astro';
     const onClick = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
       const open = el.closest<HTMLElement>('[data-sheet]');
+      if (open) open.focus(); // Safari는 눌러도 포커스를 주지 않는다
       if (open) return (document.getElementById(open.dataset.sheet!) as HTMLDialogElement).showModal();
       const dialog = el.closest('dialog');
       if (dialog && (el === dialog || el.closest('[data-sheet-close], a'))) dialog.close();

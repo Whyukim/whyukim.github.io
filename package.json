@@ -18,8 +18,9 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "html": "html-validate \"dist/**/*.html\" \"dist-sample/**/*.html\"",
+    "links": "node scripts/checks/links.mjs dist && node scripts/checks/links.mjs dist-sample",
     "check:fast": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "check:full": "pnpm check:fast && pnpm build && pnpm build:sample && pnpm html && pnpm e2e",
+    "check:full": "pnpm check:fast && pnpm build && pnpm build:sample && pnpm html && pnpm links && pnpm e2e",
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {

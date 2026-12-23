@@ -73,6 +73,7 @@ export function mountCharacter(box: HTMLElement, mode: 'follow' | 'lost', moving
   const eased = { x: 0, y: 0 };
   let trick = 0; // 404에서 누를 때마다 1 → 2 → 3
   let trickAt = 0;
+  let gone = false;
 
   const follow = (t: number) => {
     eased.x += (mouse.x - eased.x) * 0.08;
@@ -111,7 +112,8 @@ export function mountCharacter(box: HTMLElement, mode: 'follow' | 'lost', moving
 
   // 보일 때만 그린다. 움직임을 줄이면 바뀔 때 한 장만 그린다
   let visible = false;
-  const loop = () => renderer.setAnimationLoop(moving && visible && !document.hidden ? draw : null);
+  let ready = false;
+  const loop = () => renderer.setAnimationLoop(ready && moving && visible && !document.hidden ? draw : null);
   const resize = () => {
     const { offsetWidth: w, offsetHeight: h } = box;
     if (!w || !h) return;
@@ -120,7 +122,7 @@ export function mountCharacter(box: HTMLElement, mode: 'follow' | 'lost', moving
     camera.fov = mode === 'lost' ? 23 : window.innerWidth < 900 ? 46 : 36;
     camera.lookAt(0, mode === 'lost' ? 1.3 : 1.5, 0);
     camera.updateProjectionMatrix();
-    draw(performance.now());
+    if (ready) draw(performance.now());
   };
   const seen = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -138,6 +140,14 @@ export function mountCharacter(box: HTMLElement, mode: 'follow' | 'lost', moving
     draw(trickAt);
   };
   resize();
+  // 셰이더를 뒤에서 준비한 다음 그린다. 바로 그리면 준비하는 동안 화면이 멈춘다
+  void renderer.compileAsync(scene, camera).then(() => {
+    if (gone) return;
+    ready = true;
+    draw(performance.now());
+    box.dataset.ready = '';
+    loop();
+  });
   seen.observe(box);
   sized.observe(box);
   document.addEventListener('visibilitychange', loop);
@@ -146,6 +156,7 @@ export function mountCharacter(box: HTMLElement, mode: 'follow' | 'lost', moving
   button?.addEventListener('click', onTrick);
 
   return () => {
+    gone = true;
     renderer.setAnimationLoop(null);
     seen.disconnect();
     sized.disconnect();

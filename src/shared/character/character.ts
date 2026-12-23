@@ -13,7 +13,6 @@ onPage('character', (root) => {
       const { mountCharacter } = await import('./scene');
       if (gone) return;
       stop = mountCharacter(box, box.dataset.character === 'lost' ? 'lost' : 'follow', $motion.get() === 'on');
-      box.dataset.ready = '';
     } catch {
       // 3D를 못 쓰는 브라우저. 글과 입구는 그대로 있다
     }

@@ -70,7 +70,11 @@ export default function SettingsPanel() {
         type="button"
         className="js-only hover:bg-soft text-note flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full font-semibold md:px-4"
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={(e) => {
+          // Safari는 버튼을 눌러도 포커스를 주지 않는다. 먼저 줘야 창을 닫을 때 여기로 돌아온다
+          e.currentTarget.focus();
+          dialog.current?.showModal();
+        }}
       >
         <svg {...icon} className="size-5">
           <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />

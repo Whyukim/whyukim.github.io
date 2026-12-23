@@ -45,7 +45,7 @@ onPage('story', (root) => {
   const heads = [...text.querySelectorAll('h2')];
   let shown = -1;
   const onScroll = () => {
-    const step = Math.max(0, heads.filter((h) => h.getBoundingClientRect().bottom < window.innerHeight * 0.6).length - 1);
+    const step = Math.max(0, heads.filter((h) => h.getBoundingClientRect().bottom < window.innerHeight * 0.75).length - 1);
     if (step === shown) return;
     shown = step;
     view.dataset.step = String(step);

@@ -8,6 +8,6 @@ export async function getStaticPaths() {
 const { work } = Astro.props as { work: WorkItem };
 ---
 
-<BaseLayout title={`${work.title} · whyukim`} description={work.summary}>
+<BaseLayout title={`${work.title} · whyukim`} description={work.summary} og={`works/${work.name}`}>
   <ProjectView work={work} />
 </BaseLayout>
