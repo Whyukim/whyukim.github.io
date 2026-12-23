@@ -1,134 +1,78 @@
 // Claude Code PreToolUse 훅(Bash): 검사를 건너뛰거나 되돌릴 수 없는 git 명령을 막는다.
 // 막는 것: --no-verify, commit -n, LEFTHOOK=0, core.hooksPath 바꾸기, force push, gh pr merge --admin
-// 입력을 읽지 못하면 막는다(고장 나면 막는 쪽).
+//
+// 실수를 막는 장치다. 셸 문법을 다 따라가지 않는다.
+// - 글로만 쓰이는 것이 확실한 heredoc은 빼고 본다
+// - $(…), 백틱, bash -c처럼 헷갈리는 것이 남으면 글자만 거칠게 찾아 막는다(막는 쪽)
+// - 단순한 명령이면 낱말로 나눠 정확히 본다(따옴표 안의 커밋 메시지는 막지 않는다)
 import { pathToFileURL } from 'node:url';
 
-/**
- * 따옴표, 주석, heredoc을 지키며 명령을 나눈다.
- * commands: 명령마다 낱말 목록 / nested: 따로 봐야 할 글(큰따옴표 안의 $(…), 셸에 넘기는 heredoc) / open: 따옴표가 안 닫힘
- */
-export function splitCommands(text) {
-  const commands = [];
-  const nested = [];
-  let heredocs = [];
-  let words = [];
-  let word = '';
-  let has = false;
-  let quote = '';
-  let quoted = '';
-  const endWord = () => {
-    if (has) words.push(word);
-    word = '';
-    has = false;
-  };
-  const endCommand = () => {
-    endWord();
-    if (words.length) commands.push(words);
-    words = [];
-  };
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quote) {
-      if (c === quote) {
-        if (quote === '"') for (const m of quoted.matchAll(/\$\(([\s\S]*)\)|`([^`]*)`/g)) nested.push(m[1] ?? m[2]);
-        quote = '';
-      } else {
-        const next = c === '\\' && quote === '"' && i + 1 < text.length ? text[++i] : c;
-        word += next;
-        quoted += next;
-      }
-    } else if (c === '"' || c === "'") {
-      quote = c;
-      quoted = '';
-      has = true;
-    } else if (c === '\\' && i + 1 < text.length) {
-      if (text[++i] !== '\n') {
-        word += text[i];
-        has = true;
-      }
-    } else if (c === '#' && !has) {
-      while (i + 1 < text.length && text[i + 1] !== '\n') i++;
-    } else if (text.startsWith('<<<', i)) {
-      endWord();
-      i += 2;
-    } else if (text.startsWith('<<', i)) {
-      const m = /^<<(-?)\s*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))/.exec(text.slice(i));
-      endWord();
-      if (m) heredocs.push({ end: m[2] ?? m[3] ?? m[4], tabs: m[1] === '-', shell: words.some(isShell) });
-      i += (m?.[0].length ?? 2) - 1;
-    } else if (c === '\n') {
-      endCommand();
-      for (const h of heredocs) {
-        const body = [];
-        while (i + 1 < text.length) {
-          const stop = text.indexOf('\n', i + 1);
-          const line = text.slice(i + 1, stop < 0 ? text.length : stop);
-          i = stop < 0 ? text.length : stop;
-          if ((h.tabs ? line.replace(/^\t+/, '') : line) === h.end) break;
-          body.push(line);
-        }
-        if (h.shell) nested.push(body.join('\n'));
-      }
-      heredocs = [];
-    } else if (/[;&|()`]/.test(c)) endCommand();
-    else if (/\s/.test(c)) endWord();
-    else {
-      word += c;
-      has = true;
-    }
-  }
-  endCommand();
-  return { commands, nested, open: quote !== '' };
+const SHELL = /(^|[\s/;&|(])(bash|sh|zsh|eval|source|xargs)(?=\s|$)/;
+const ROUGH = [
+  /--no-veri/,
+  /LEFTHOOK=["']?(0|false)/i,
+  /core\.hookspath/i,
+  /\bcommit\b[^;&|\n]*\s-[a-zA-Z]*n[a-zA-Z]*(\s|$)/,
+  /\bpush\b[^;&|\n]*\s(--force|--mirror|-[a-zA-Z]*f|\+\S)/,
+  /\bmerge\b[^;&|\n]*--admin/,
+];
+
+/** 글로만 쓰이는 heredoc 본문을 뺀다. 셸로 가거나 안에서 명령이 도는 것은 그대로 둔다 */
+function dropPlainHeredocs(text) {
+  return text.replace(
+    /^([^\n]*?)<<-?[ \t]*(['"]?)([\w.-]+)\2([^\n]*)\n([\s\S]*?)^[ \t]*\3[ \t]*$/gm,
+    (all, before, quote, _end, after, body) => {
+      const line = before + after;
+      const runs = SHELL.test(line) || line.includes('|') || (!quote && /\$\(|`/.test(body));
+      return runs || line.includes('$((') ? all : `${before} ${after}`;
+    },
+  );
 }
 
-const isShell = (w) => /(^|\/)(bash|sh|zsh|eval)$/.test(w);
-// 명령 앞에 올 수 있는 말. 이 뒤에 온 LEFTHOOK=0도 값으로 듣는다
-const BEFORE_COMMAND = /^(export|env|command|exec|nohup|time|then|do|else|elif|if|while|until|!|\{|-.*|\w+=.*)$/;
-// 따옴표가 안 닫혀 나눌 수 없을 때 쓰는 거친 검사(막는 쪽)
-const ROUGH =
-  /--no-veri|LEFTHOOK=(0|false)|core\.hookspath|commit\s+(\S+\s+)*-[a-z]*n|push\s+(\S+\s+)*(--force|-f\b|\+)|--admin/i;
+/** 단순한 명령을 낱말로 나눈다. 못 나누면 null */
+function toCommands(text) {
+  const commands = [[]];
+  // 낱말 | 끊는 글자 | 주석. 낱말은 따옴표 덩어리와 이스케이프를 품을 수 있다
+  const token = /\\\n|[ \t\r]+|(#[^\n]*)|([;&|\n()]+)|((?:\\[\s\S]|'[^']*'|"(?:\\[\s\S]|[^"\\])*"|[^\s;&|()'"\\])+)/y;
+  while (token.lastIndex < text.length) {
+    const m = token.exec(text);
+    if (!m) return null;
+    if (m[2]) commands.push([]);
+    if (m[3]) commands.at(-1).push(m[3]);
+  }
+  return commands;
+}
+const unquote = (w) => w.replace(/'([^']*)'|"((?:\\[\s\S]|[^"\\])*)"|\\([\s\S])/g, (_, a, b, c) => a ?? b ?? c);
 
-const VALUE_FLAGS = 'mFCctSu'; // 뒤 글자나 다음 낱말을 값으로 받는 commit 짧은 옵션(S, u는 붙은 값만)
+// commit 짧은 옵션 가운데 값을 받는 것. S와 u는 붙은 값만 받는다
+const VALUE_FLAGS = 'mFCctSu';
 
 function commitSkipsHooks(args) {
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--') return false;
-    if (/^-[a-zA-Z]/.test(a)) {
-      for (let k = 1; k < a.length; k++) {
-        if (a[k] === 'n') return true;
-        if (VALUE_FLAGS.includes(a[k])) {
-          if (k === a.length - 1 && !'Su'.includes(a[k])) i++;
-          break;
-        }
-      }
-    } else if (/^--(message|file|author|date|template|reuse-message|reedit-message)$/.test(a)) i++;
-    else if (/^--no-veri/.test(a)) return true;
+    if (/^--no-veri/.test(a)) return true;
+    if (/^--(message|file|author|date|template|reuse-message|reedit-message)$/.test(a)) i++;
+    if (!/^-[a-zA-Z]/.test(a)) continue;
+    const value = [...a].findIndex((c, k) => k > 0 && VALUE_FLAGS.includes(c));
+    if (a.slice(1, value < 0 ? undefined : value).includes('n')) return true;
+    if (value === a.length - 1 && !'Su'.includes(a[value])) i++;
   }
   return false;
 }
 
 /** 막아야 하면 이유를, 아니면 null을 돌려준다 */
-export function reasonToBlock(text) {
-  const { commands, nested, open } = splitCommands(text);
-  if (open && ROUGH.test(text)) return '따옴표가 닫히지 않아 확인할 수 없는 명령';
-  for (const inner of nested) {
-    const reason = reasonToBlock(inner);
-    if (reason) return reason;
+export function reasonToBlock(input) {
+  const text = dropPlainHeredocs(input);
+  const commands = toCommands(text);
+  // 작은따옴표 안과 이스케이프한 글자는 실행되지 않으니 빼고, 명령 안의 명령이 있는지 본다
+  const live = text.replace(/\\[\s\S]/g, '').replace(/'[^']*'/g, '');
+  if (!commands || /\$\(|`|<<|<\(/.test(live) || SHELL.test(live)) {
+    return ROUGH.some((r) => r.test(text)) ? '헷갈리는 모양 안에 막는 명령이 있음. 단순한 명령으로 나눠 쓰세요' : null;
   }
-  for (const words of commands) {
-    // 명령 앞(LEFTHOOK=0 git …)이나 export, env 뒤에 온 값만 본다
-    for (const w of words) {
-      if (/^LEFTHOOK=(0|false)$/i.test(w)) return '커밋 전 검사를 끄는 값(LEFTHOOK)';
-      if (!BEFORE_COMMAND.test(w)) break;
-    }
-    const shell = words.findIndex(isShell);
-    if (shell >= 0) {
-      for (const w of words.slice(shell + 1)) {
-        const inner = /\s/.test(w) ? reasonToBlock(w) : null;
-        if (inner) return inner;
-      }
-    }
+  for (const raw of commands) {
+    if (raw.some((w) => /^LEFTHOOK=["']?(0|false)/i.test(w))) return '커밋 전 검사 끄기(LEFTHOOK)';
+    const words = raw.map(unquote);
     const gh = words.findIndex((w) => /(^|\/)gh$/.test(w));
     if (gh >= 0 && words.includes('merge') && words.includes('--admin')) return '보호 규칙을 건너뛰는 합치기(--admin)';
     const git = words.findIndex((w) => /(^|\/)git$/.test(w));
@@ -137,11 +81,9 @@ export function reasonToBlock(text) {
     let i = git + 1;
     while (words[i]?.startsWith('-')) i += /^(-C|-c|--git-dir|--work-tree|--namespace)$/.test(words[i]) ? 2 : 1;
     const args = words.slice(i + 1);
-    if (words[i] === 'commit') {
-      if (commitSkipsHooks(args)) return '커밋 전 검사 건너뛰기(--no-verify, -n)';
-    } else if (args.some((a) => /^--no-veri/.test(a))) return '검사 건너뛰기(--no-verify)';
-    if (words[i] === 'push' && args.some((a) => /^--(force|mirror)/.test(a) || /^-[a-zA-Z]*f/.test(a) || /^\+/.test(a)))
-      return 'force push';
+    if (words[i] === 'commit' ? commitSkipsHooks(args) : args.some((a) => /^--no-veri/.test(a)))
+      return '검사 건너뛰기(--no-verify, -n)';
+    if (words[i] === 'push' && args.some((a) => /^(--force|--mirror|-[a-zA-Z]*f|\+)/.test(a))) return 'force push';
   }
   return null;
 }
