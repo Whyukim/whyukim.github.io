@@ -1,0 +1,16 @@
+---
+// 3D 캐릭터가 설 자리. 글이 먼저 보인 뒤에 three.js를 불러온다. 못 불러오면 slot이 그대로 보인다
+interface Props {
+  /** follow: 마우스를 따라봄(메인) / lost: 두리번거리고 누르면 반응(404) */
+  mode: 'follow' | 'lost';
+  class?: string;
+}
+const { mode, class: className } = Astro.props;
+---
+
+<span data-character={mode} class:list={['block', className]}>
+  <slot />
+</span>
+<script>
+  import './character';
+</script>

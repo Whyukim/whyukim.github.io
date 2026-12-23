@@ -1,0 +1,38 @@
+---
+// 시리즈: 상위 경로, 표지, 이름, 처음부터 읽기
+import Button from '../../../shared/ui/Button.astro';
+import PageTitle from '../../../shared/ui/PageTitle.astro';
+import Section from '../../../shared/ui/Section.astro';
+import { trail, type Series, type Study } from '../lib/study';
+import { bookColor } from '../ui/book';
+import Crumbs from '../ui/Crumbs.astro';
+
+interface Props {
+  study: Study;
+  series: Series;
+}
+const { study, series } = Astro.props;
+---
+
+<Section name="study/series-cover">
+  <Crumbs folders={trail(study, series.folder)} />
+  <div class="mt-3 grid grid-cols-[104px_minmax(0,1fr)] items-end gap-4.5 md:grid-cols-[190px_minmax(0,1fr)] md:gap-10">
+    <div
+      aria-hidden="true"
+      data-flip-id={`series:${series.path}`}
+      class:list={[
+        'flex aspect-3/4 flex-col justify-between rounded-l-md rounded-r-2xl border p-3 leading-snug font-extrabold md:p-5 md:text-[22px]',
+        bookColor(study, series),
+      ]}
+    >
+      <span>{series.name}</span>
+      <span class="text-small font-semibold md:text-note">{series.posts.length}편</span>
+    </div>
+    <div>
+      <PageTitle title={series.name} lead={`글 ${series.posts.length}개`} />
+      <Button href={series.posts[0].href} kind="dark" class="mt-5">
+        처음부터 읽기
+      </Button>
+    </div>
+  </div>
+</Section>

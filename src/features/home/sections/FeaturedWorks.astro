@@ -1,0 +1,107 @@
+---
+// 메인 5: 대표 작업. 모니터가 커지고 카드가 가로로 지나간다. 움직임을 줄이면 여러 줄로 놓인다
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Section from '../../../shared/ui/Section.astro';
+
+interface Props {
+  works: { title: string; summary: string; href: string; thumbnail: ImageMetadata }[];
+}
+const { works } = Astro.props;
+---
+
+<Section name="home/featured-works" motion="grow-and-pan" class="works">
+  <h2 class="home-title title" data-grow-fade>
+    대표 작업
+  </h2>
+  <div class="neck" data-grow-fade aria-hidden="true"></div>
+  <div class="monitor" data-grow>
+    <ul class="track" data-track>
+      {works.map((w) => (
+        <li>
+          <a href={w.href} class="border-line bg-bg rounded-card block h-full overflow-hidden border">
+            <Image src={w.thumbnail} alt="" widths={[420, 840]} sizes="420px" class="aspect-video w-full object-cover" />
+            <span class="block px-5.5 pt-4.5 pb-6">
+              <b class="block text-[21px] leading-snug">{w.title}</b>
+              <span class="text-note text-sub block">{w.summary}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .works {
+    padding: 0 1.75rem 8svh;
+  }
+  .title {
+    margin-bottom: 1.75rem;
+    text-align: center;
+  }
+  .neck {
+    display: none;
+  }
+  .monitor {
+    padding: 2.25rem;
+    border: 0 solid var(--ink);
+    border-radius: 30px;
+    background: var(--soft);
+  }
+  .track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem;
+  }
+  .track li {
+    width: min(420px, 100%);
+  }
+  :global([data-m='on']) .works {
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+  :global([data-m='on']) .title {
+    position: absolute;
+    inset: 5svh 0 auto;
+    margin: 0;
+  }
+  :global([data-m='on']) .neck {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    display: block;
+    width: 160px;
+    height: 12svh;
+    margin-left: -80px;
+    background: var(--ink);
+  }
+  :global([data-m='on']) .monitor {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    overflow: hidden;
+    border-width: 16px;
+    transform-origin: 50% 60%;
+  }
+  :global([data-m='on']) .track {
+    flex-wrap: nowrap;
+    width: max-content;
+    padding-inline: clamp(1.25rem, 5vw, 3.75rem);
+  }
+  :global([data-m='on']) .track li {
+    flex: none;
+    width: min(420px, 78vw);
+  }
+  @media (max-width: 47.99rem) {
+    .works {
+      padding-inline: 1.125rem;
+    }
+    .monitor {
+      padding: 1.25rem;
+    }
+  }
+</style>

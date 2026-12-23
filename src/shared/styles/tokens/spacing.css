@@ -1,4 +1,6 @@
 /* 간격 토큰. Tailwind 기본 간격을 쓰고, 필요한 것만 여기 더한다 */
 @theme {
-  --spacing-page: 1.25rem;
+  --container-page: 82.5rem;
+  --spacing-header: 4.25rem;
+  --radius-card: 1.125rem;
 }

@@ -1,0 +1,12 @@
+---
+// 아이콘(Lucide). is:inline인 이유: 기본값은 같은 화면의 첫 아이콘을 가리켜서, 본문만 바뀌면 남은 아이콘이 사라질 수 있다
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+const { name, class: className = 'size-5' } = Astro.props;
+---
+
+<Icon name={`lucide:${name}`} class={`flex-none ${className}`} aria-hidden="true" is:inline />

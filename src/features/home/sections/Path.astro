@@ -1,0 +1,26 @@
+---
+// 메인 3: 지나온 길. 내린 만큼 선이 자란다
+import Section from '../../../shared/ui/Section.astro';
+
+interface Props {
+  steps: { period: string; title: string; text?: string }[];
+}
+const { steps } = Astro.props;
+---
+
+<Section name="home/path" class="mx-auto max-w-[980px] px-4.5 pt-[18svh] pb-[10svh] md:px-7">
+  <h2 class="home-title mb-9">지나온 길</h2>
+  <div data-motion="draw-line" class="relative">
+    <span class="line bg-ink absolute top-3 bottom-15 left-5 w-1 rounded" data-line aria-hidden="true"></span>
+    <ol class="pl-13 md:pl-19">
+      {steps.map((s) => (
+        <li data-motion="slide-in" class="relative pb-15">
+          <span class="bg-accent border-bg absolute top-1.5 -left-[39px] size-4.5 border-3 md:-left-[63px]" aria-hidden="true" />
+          <span class="text-sub">{s.period}</span>
+          <h3 class="text-2xl leading-snug font-bold">{s.title}</h3>
+          {s.text && <p class="text-sub">{s.text}</p>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</Section>

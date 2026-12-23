@@ -1,12 +1,14 @@
 ---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../styles/global.css';
+import { IS_PUBLIC, SITE_DESCRIPTION } from '../config';
 import { THEME_SCRIPT } from './theme-script.mjs';
 
 interface Props {
   title: string;
   description?: string;
 }
-const { title, description = '프론트엔드 개발자의 공부 기록과 작업물' } = Astro.props;
+const { title, description = SITE_DESCRIPTION } = Astro.props;
 // canonical은 astro.config.mjs의 site 값으로 만든다
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -15,9 +17,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
+{!IS_PUBLIC && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonical} />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="sitemap" href="/sitemap-index.xml" />
-<!-- 화면이 그려지기 전에 다크 테마를 붙여 깜빡임을 막는다 -->
+<!-- 화면이 그려지기 전에 테마와 움직임 설정을 붙여 깜빡임을 막는다 -->
 <script is:inline set:html={THEME_SCRIPT} />

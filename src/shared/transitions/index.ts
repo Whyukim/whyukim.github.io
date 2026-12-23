@@ -31,7 +31,12 @@ export function chooseKind(opts: { from: string; to: string; trigger?: Element |
 }
 
 // 한 번의 전환 동안 leave에서 enter로 넘길 값
-let pending: { id: string; state: Flip.FlipState } | null = null;
+type Pending = { id: string; state: Flip.FlipState; box: DOMRect; font: number };
+let pending: Pending | null = null;
+const fontSize = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+/** 이어지는 요소를 품지 않은 덩어리들. 이것만 흐려졌다 나타난다 */
+const others = (container: Element, el: Element) =>
+  [...container.querySelectorAll('[data-section] > *, aside')].filter((x) => !x.contains(el) && !x.closest('[data-flip-card]'));
 
 const cover = () => document.getElementById('transition-cover');
 const D = { cover: 0.5, fade: 0.18, flip: 0.65 };
@@ -52,9 +57,13 @@ export async function leave(kind: Kind, container: Element | null, trigger?: Ele
   if (kind === 'flip') {
     const title = flipSource(trigger);
     if (title?.dataset.flipId) {
-      pending = { id: title.dataset.flipId, state: Flip.getState(title) };
-      const dims = container ? [...container.querySelectorAll('[data-flip-dim]')].filter((d) => !d.contains(title)) : [];
-      await gsap.to(dims, { opacity: 0, duration: D.fade, ease: 'power1.out' });
+      pending = {
+        id: title.dataset.flipId,
+        state: Flip.getState(title),
+        box: title.getBoundingClientRect(),
+        font: fontSize(title),
+      };
+      await gsap.to(container ? others(container, title) : [], { opacity: 0, duration: D.fade, ease: 'power1.out' });
       return;
     }
   }
@@ -81,15 +90,26 @@ export async function enter(kind: Kind, container: Element | null): Promise<void
 
   if (kind === 'flip' && pending && container) {
     const target = container.querySelector<HTMLElement>(`[data-flip-id="${CSS.escape(pending.id)}"]`);
-    const state = pending.state;
+    const { state, box, font } = pending;
     pending = null;
     if (target) {
-      const dims = container.querySelectorAll('[data-flip-dim]');
       gsap.set(container, { clearProps: 'opacity' });
-      await Promise.all([
-        Flip.from(state, { targets: target, duration: D.flip, ease: 'power2.inOut', scale: true, absolute: true }),
-        gsap.fromTo(dims, { opacity: 0 }, { opacity: 1, duration: D.flip, delay: D.flip * 0.4, clearProps: 'opacity' }),
-      ]);
+      // 제목은 줄바꿈이 달라져도 글자가 찌그러지지 않게 글자 크기 비율로만 줄인다. 책 표지는 모양째 펼친다
+      const to = target.getBoundingClientRect();
+      const move = target.closest('h1')
+        ? gsap.from(target, {
+            x: box.left - to.left,
+            y: box.top - to.top,
+            scale: font / fontSize(target),
+            transformOrigin: '0 0',
+            duration: D.flip,
+            ease: 'power3.inOut',
+            clearProps: 'transform',
+          })
+        : Flip.from(state, { targets: target, duration: D.flip, ease: 'power3.inOut', scale: true });
+      const rest = others(container, target);
+      gsap.fromTo(rest, { opacity: 0 }, { opacity: 1, duration: 0.26, delay: 0.26, clearProps: 'opacity' });
+      await move;
       return;
     }
   }

@@ -1,0 +1,30 @@
+---
+// 눌러서 들어가는 카드. 제목은 data-flip-id로 다음 화면의 제목과 이어진다
+interface Props {
+  href: string;
+  title: string;
+  flipId?: string;
+  description?: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { href, title, flipId, description, headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<a
+  href={href}
+  data-flip-card
+  class="group border-line rounded-card hover:border-ink flex h-full flex-col overflow-hidden border transition duration-200 hover:-translate-y-1"
+>
+  <slot name="picture" />
+  <div class="flex grow flex-col gap-2 p-6">
+    <Heading class="text-xl leading-snug font-bold">
+      <span data-flip-id={flipId} class="inline-block">
+        {title}
+      </span>
+    </Heading>
+    {description && <p class="text-note text-sub leading-relaxed">{description}</p>}
+    <div class="text-small text-sub mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-2">
+      <slot />
+    </div>
+  </div>
+</a>

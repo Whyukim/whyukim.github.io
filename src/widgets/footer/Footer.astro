@@ -1,7 +1,20 @@
 ---
+import { GITHUB_URL } from '../../shared/config';
+import ExternalMark from '../../shared/ui/ExternalMark.astro';
+
 const year = new Date().getFullYear();
+const link = 'hover:bg-soft flex min-h-11 items-center rounded-[10px] font-medium md:px-3 max-md:pr-3';
 ---
 
-<footer class="mx-auto max-w-4xl px-5 py-10 text-sm opacity-70">
-  <p>© {year} whyukim · 코드 MIT, 글·이미지 CC BY-NC 4.0</p>
+<footer class="border-line border-t">
+  <div class="max-w-page text-note mx-auto flex min-h-22 flex-wrap items-center gap-x-2 gap-y-1 px-4.5 py-3 md:px-8">
+    <p class="text-sub mr-auto max-md:w-full">© {year} whyukim · 코드 MIT, 글과 이미지 CC BY-NC 4.0</p>
+    <a class={link} href={GITHUB_URL}>
+      GitHub
+      <ExternalMark />
+    </a>
+    <a class={link} href="/rss.xml" data-no-swup>
+      RSS
+    </a>
+  </div>
 </footer>

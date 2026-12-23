@@ -1,0 +1,83 @@
+---
+// 프로젝트: 문제 → 판단 → 행동 → 결과. 내리면 옆 그림이 단계마다 바뀐다(그림은 임시)
+import '../../../shared/styles/prose.css';
+import Section from '../../../shared/ui/Section.astro';
+---
+
+<Section name="works/story">
+  <div class="story">
+    <div class="prose" data-story>
+      <slot />
+    </div>
+    <div class="view" data-step="0" aria-hidden="true">
+      {Array.from({ length: 6 }, () => (
+        <i />
+      ))}
+    </div>
+  </div>
+</Section>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 4rem;
+    margin-top: 2.5rem;
+  }
+  .prose > :global(h2) {
+    margin-top: 0;
+    padding-top: 4rem;
+    font-size: 2.125rem;
+  }
+  .view {
+    position: sticky;
+    top: calc(50svh - 210px);
+    align-self: start;
+    height: 420px;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--soft);
+  }
+  .view i {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+    border-radius: 10px;
+    background: var(--ink);
+    transition: all 0.7s cubic-bezier(0.3, 0.8, 0.2, 1);
+  }
+  .view i:nth-child(3n + 1) {
+    background: var(--grad);
+  }
+  .view i:nth-child(3n) {
+    background: var(--sub);
+  }
+  /* 움직임이 켜져 있으면 단계 하나가 화면 하나만큼 차지한다 */
+  :global([data-m='on']) .prose > :global(h2) {
+    padding-top: 26svh;
+  }
+  :global([data-m='on']) .prose > :global(:last-child) {
+    padding-bottom: 26svh;
+  }
+  @media (max-width: 47.99rem) {
+    .story {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .view {
+      grid-row: 1;
+      top: 0;
+      z-index: 2;
+      height: 200px;
+      border-radius: 0 0 20px 20px;
+    }
+    .prose > :global(h2) {
+      font-size: 1.75rem;
+    }
+  }
+</style>
+<script>
+  import '../lib/story';
+</script>

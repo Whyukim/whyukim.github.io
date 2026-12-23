@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist",
+      "staticDistDir": "./dist-sample",
       "url": ["/", "/study/", "/works/", "/about/"],
       "numberOfRuns": 1
     },

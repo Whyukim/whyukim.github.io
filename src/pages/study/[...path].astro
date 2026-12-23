@@ -1,0 +1,34 @@
+---
+// 공부 영역의 모든 주소: 폴더, 글, 시리즈, 옛 주소
+import { FolderView, getStudy, PostView, SeriesView, type Folder, type Post, type Series } from '../../features/study';
+import BaseLayout from '../../widgets/layouts/BaseLayout.astro';
+import RedirectLayout from '../../widgets/layouts/RedirectLayout.astro';
+
+type Props = { folder?: Folder; post?: Post; series?: Series; moved?: Post };
+
+export async function getStaticPaths() {
+  const { folders, posts, series, aliases } = await getStudy();
+  const page = (path: string, props: Props) => ({ params: { path: path || undefined }, props });
+  return [
+    ...[...folders.values()].map((folder) => page(folder.path, { folder })),
+    ...posts.map((post) => page(post.path, { post })),
+    ...series.map((s) => page(s.path, { series: s })),
+    ...[...aliases].map(([path, moved]) => page(path, { moved })),
+  ];
+}
+
+const { folder, post, series, moved } = Astro.props as Props;
+const study = await getStudy();
+const title = post?.title ?? series?.name ?? folder?.title ?? '';
+const description = post?.description ?? folder?.description ?? (series && `${series.name} 시리즈, 글 ${series.posts.length}개`);
+---
+
+{moved ? (
+  <RedirectLayout to={moved.href} title={moved.title} />
+) : (
+  <BaseLayout title={`${title} · whyukim`} description={description}>
+    {folder && <FolderView study={study} folder={folder} />}
+    {post && <PostView study={study} post={post} />}
+    {series && <SeriesView study={study} series={series} />}
+  </BaseLayout>
+)}

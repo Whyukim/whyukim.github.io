@@ -1,0 +1,13 @@
+---
+// 섹션 제목 줄. note는 옆에 붙는 작은 글(개수 등)
+interface Props {
+  title: string;
+  note?: string;
+}
+const { title, note } = Astro.props;
+---
+
+<h2 class="text-heading mt-14 mb-4.5 flex items-baseline gap-2.5 font-bold">
+  {title}
+  {note && <small class="text-base text-sub font-medium">{note}</small>}
+</h2>

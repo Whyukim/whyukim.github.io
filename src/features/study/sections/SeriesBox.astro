@@ -1,0 +1,42 @@
+---
+// 글: 시리즈 목록 상자. 접을 수 있고 지금 읽는 글을 표시한다
+import Icon from '../../../shared/ui/Icon.astro';
+import Section from '../../../shared/ui/Section.astro';
+import type { Post, Series } from '../lib/study';
+
+interface Props {
+  series: Series;
+  post: Post;
+}
+const { series, post } = Astro.props;
+---
+
+<Section name="study/series-box" label="시리즈">
+  <details open class="group bg-soft rounded-card mb-10 px-4.5 py-2 md:px-6">
+    <summary class="text-lead flex min-h-13 cursor-pointer list-none items-center gap-3 font-bold [&::-webkit-details-marker]:hidden">
+      {series.name}
+      <span class="text-note ml-auto font-semibold whitespace-nowrap">
+        {series.posts.indexOf(post) + 1} / {series.posts.length}
+      </span>
+      <Icon name="chevron-down" class="size-5 transition-transform duration-200 group-open:rotate-180" />
+    </summary>
+    <ol class="pb-1.5">
+      {series.posts.map((p, i) => (
+        <li>
+          <a
+            href={p.href}
+            aria-current={p === post ? 'page' : undefined}
+            class="flex min-h-11 items-center gap-3.5 underline-offset-4 hover:underline aria-[current]:font-bold"
+          >
+            <span class="text-sub w-4">{i + 1}</span>
+            {p.title}
+            {p === post && <span class="text-small text-accent ml-auto whitespace-nowrap">지금 읽는 글</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+    <a href={series.href} class="text-note inline-flex min-h-11 items-center gap-1 font-semibold">
+      시리즈 전체 보기 <Icon name="arrow-right" class="size-4.5" />
+    </a>
+  </details>
+</Section>

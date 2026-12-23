@@ -1,0 +1,26 @@
+---
+// 폴더: 상위 경로, 제목, 소개 글
+import PageTitle from '../../../shared/ui/PageTitle.astro';
+import Section from '../../../shared/ui/Section.astro';
+import { renderBody } from '../lib/load';
+import { trail, type Folder, type Study } from '../lib/study';
+import Crumbs from '../ui/Crumbs.astro';
+
+interface Props {
+  study: Study;
+  folder: Folder;
+}
+const { study, folder } = Astro.props;
+const body = await renderBody(folder.file);
+---
+
+<Section name="study/intro">
+  <Crumbs folders={trail(study, folder.path).slice(0, -1)} />
+  <PageTitle title={folder.title} lead={folder.description} />
+  {body && (
+    <div class="mt-3">
+      <body.Content />
+    </div>
+  )}
+  {!folder.total && <p class="bg-soft rounded-card mt-9 px-5 py-16 text-center">아직 글이 없습니다.</p>}
+</Section>

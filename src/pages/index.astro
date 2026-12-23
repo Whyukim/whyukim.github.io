@@ -1,8 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
+import { HomeView } from '../features/home';
+import { getStudy } from '../features/study';
+import { getWorks } from '../features/works';
+import { SITE_DESCRIPTION } from '../shared/config';
 import BaseLayout from '../widgets/layouts/BaseLayout.astro';
-import { Home } from '../features/home';
+
+const [study, works, history] = await Promise.all([getStudy(), getWorks(), getCollection('history')]);
+const fields = study.root.children.map((f) => ({ title: f.title, href: f.href, sentence: f.description ?? f.title }));
+const posts = study.posts.slice(0, 3).map((p) => ({ ...p, folder: study.folders.get(p.folder)!.title }));
 ---
 
-<BaseLayout title="whyukim">
-  <Home />
+<BaseLayout title={`whyukim · ${SITE_DESCRIPTION}`}>
+  <HomeView fields={fields} steps={history.map((h) => h.data)} posts={posts} works={works.filter((w) => w.featured)} />
 </BaseLayout>

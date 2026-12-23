@@ -1,0 +1,32 @@
+---
+// 메인 화면. 섹션을 순서대로 이어 붙인다. 순서를 바꾸거나 빼려면 아래 줄만 고친다.
+// 글과 작업물은 src/pages/index.astro가 모아서 넘긴다
+import type { ComponentProps } from 'astro/types';
+import FeaturedWorks from '../sections/FeaturedWorks.astro';
+import Fields from '../sections/Fields.astro';
+import Goodbye from '../sections/Goodbye.astro';
+import Hero from '../sections/Hero.astro';
+import Path from '../sections/Path.astro';
+import RecentPosts from '../sections/RecentPosts.astro';
+
+type Props = ComponentProps<typeof Fields> &
+  ComponentProps<typeof Path> &
+  ComponentProps<typeof RecentPosts> &
+  ComponentProps<typeof FeaturedWorks>;
+const { fields, steps, posts, works } = Astro.props;
+---
+
+<Hero />
+{fields.length > 0 && <Fields fields={fields} />}
+{steps.length > 0 && <Path steps={steps} />}
+{posts.length > 0 && <RecentPosts posts={posts} />}
+{works.length > 0 && <FeaturedWorks works={works} />}
+<Goodbye />
+
+<style is:global>
+  .home-title {
+    font-size: clamp(2rem, 3.6vw, 2.875rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+</style>

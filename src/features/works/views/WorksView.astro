@@ -1,0 +1,17 @@
+---
+// 작업물 목록 화면
+import Container from '../../../shared/ui/Container.astro';
+import type { WorkItem } from '../lib/load';
+import WorksGrid from '../sections/WorksGrid.astro';
+import WorksIntro from '../sections/WorksIntro.astro';
+
+interface Props {
+  works: WorkItem[];
+}
+const { works } = Astro.props;
+---
+
+<Container>
+  <WorksIntro />
+  <WorksGrid works={works} />
+</Container>

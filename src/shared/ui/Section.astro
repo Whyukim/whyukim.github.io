@@ -1,0 +1,16 @@
+---
+// 섹션 하나를 감싸는 틀. 이름은 "영역/이름"(예: home/hero). 번호는 화면에 놓인 순서다.
+// 화면 | 번호 | 파일 짝은 docs/specs/sections.md
+interface Props {
+  name: string;
+  motion?: string;
+  label?: string;
+  class?: string;
+}
+// rest에는 부른 쪽 <style>의 표시(data-astro-cid-…)가 들어 있다. 넘겨야 그 스타일이 붙는다
+const { name, motion, label, class: className, ...rest } = Astro.props;
+---
+
+<section data-section={name} data-motion={motion} aria-label={label} class:list={['relative', className]} {...rest}>
+  <slot />
+</section>

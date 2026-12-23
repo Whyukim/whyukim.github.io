@@ -1,0 +1,18 @@
+---
+// 시리즈 화면
+import type { Series, Study } from '../lib/study';
+import SeriesCover from '../sections/SeriesCover.astro';
+import SeriesPosts from '../sections/SeriesPosts.astro';
+import StudyShell from '../ui/StudyShell.astro';
+
+interface Props {
+  study: Study;
+  series: Series;
+}
+const { study, series } = Astro.props;
+---
+
+<StudyShell study={study} folder={series.folder}>
+  <SeriesCover study={study} series={series} />
+  <SeriesPosts series={series} />
+</StudyShell>

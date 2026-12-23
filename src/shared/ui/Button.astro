@@ -1,0 +1,21 @@
+---
+// 버튼 모양의 링크. main은 화면에서 가장 중요한 것 하나에만 쓴다
+import type { HTMLAttributes } from 'astro/types';
+import ExternalMark from './ExternalMark.astro';
+
+interface Props extends HTMLAttributes<'a'> {
+  kind?: 'main' | 'dark' | 'line';
+  external?: boolean;
+}
+const { kind = 'line', external = false, class: className, ...rest } = Astro.props;
+const KIND = {
+  main: 'bg-grad text-on-grad border-transparent bg-origin-border',
+  dark: 'bg-ink text-bg border-ink',
+  line: 'border-ink',
+};
+---
+
+<a class:list={['inline-flex min-h-13 items-center rounded-full border-2 px-7 font-bold', KIND[kind], className]} {...rest}>
+  <slot />
+  {external && <ExternalMark />}
+</a>

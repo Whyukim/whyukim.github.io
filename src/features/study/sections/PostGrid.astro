@@ -1,0 +1,23 @@
+---
+// 폴더: 이 폴더에 직접 있는 글 카드
+import Section from '../../../shared/ui/Section.astro';
+import SectionHeading from '../../../shared/ui/SectionHeading.astro';
+import type { Post } from '../lib/study';
+import PostCard from '../ui/PostCard.astro';
+
+interface Props {
+  posts: Post[];
+}
+const { posts } = Astro.props;
+---
+
+<Section name="study/posts">
+  <SectionHeading title="글" note={`${posts.length}개`} />
+  <ul class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    {posts.map((post) => (
+      <li class="min-h-54">
+        <PostCard post={post} />
+      </li>
+    ))}
+  </ul>
+</Section>

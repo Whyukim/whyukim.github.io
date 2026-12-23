@@ -1,0 +1,17 @@
+---
+import { formatDate, isoDate } from '../../../shared/lib/date';
+import Badge from '../../../shared/ui/Badge.astro';
+import Card from '../../../shared/ui/Card.astro';
+import type { Post } from '../lib/study';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+---
+
+<Card href={post.href} title={post.title} flipId={`post:${post.path}`} description={post.description}>
+  <time datetime={isoDate(post.date)}>{formatDate(post.date)}</time>
+  {post.series && <span class="text-accent font-semibold">{post.series}</span>}
+  {post.status === 'studying' && <Badge>공부 중</Badge>}
+</Card>

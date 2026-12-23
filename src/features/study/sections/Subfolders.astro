@@ -1,0 +1,26 @@
+---
+// 폴더: 하위 폴더 버튼. 글 수는 더 아래 폴더까지 센 수
+import Section from '../../../shared/ui/Section.astro';
+import type { Folder } from '../lib/study';
+
+interface Props {
+  folders: Folder[];
+}
+const { folders } = Astro.props;
+---
+
+<Section name="study/subfolders" label="하위 폴더">
+  <ul class="mt-7 flex flex-wrap gap-2.5">
+    {folders.map((f) => (
+      <li>
+        <a
+          href={f.href}
+          class="group bg-soft hover:bg-ink hover:text-bg flex min-h-13 items-center gap-3 rounded-full px-5 font-bold"
+        >
+          {f.title}
+          <span class="text-note text-sub group-hover:text-bg font-medium">글 {f.total}개</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>

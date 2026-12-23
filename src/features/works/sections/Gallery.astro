@@ -1,0 +1,29 @@
+---
+// 프로젝트: 작업 이미지
+import { Image } from 'astro:assets';
+import Section from '../../../shared/ui/Section.astro';
+import SectionHeading from '../../../shared/ui/SectionHeading.astro';
+import type { WorkItem } from '../lib/load';
+
+interface Props {
+  images: WorkItem['gallery'];
+}
+const { images } = Astro.props;
+---
+
+<Section name="works/gallery">
+  <SectionHeading title="화면" />
+  <ul class="grid gap-5 md:grid-cols-2">
+    {images.map((g) => (
+      <li>
+        <Image
+          src={g.src}
+          alt={g.alt}
+          widths={[480, 960]}
+          sizes="(min-width: 48rem) 50vw, 100vw"
+          class="h-auto w-full rounded-[20px]"
+        />
+      </li>
+    ))}
+  </ul>
+</Section>

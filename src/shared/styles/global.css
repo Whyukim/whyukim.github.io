@@ -5,25 +5,64 @@
 @import './tokens/motion.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* 움직임이 "켜기"일 때만. 자바스크립트가 꺼져 있으면 data-m이 없어서 붙지 않는다 */
+@custom-variant moving (&:where([data-m='on'] *));
 
-html {
-  background: var(--color-paper);
-  color: var(--color-ink);
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    scrollbar-gutter: stable;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  body {
+    font-size: var(--text-base);
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    overflow-x: clip;
+  }
+  :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  #main:focus {
+    outline: none;
+  }
 }
-html.dark {
-  background: var(--color-paper-dark);
-  color: var(--color-ink-dark);
-}
-:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 2px;
+/* 줄이기·끄기에서는 CSS 전환과 반복 움직임도 멈춘다 */
+html:is([data-m='reduce'], [data-m='off']) :is(*, ::before, ::after) {
+  transition: none !important;
+  animation: none !important;
 }
 /* 덮고 걷기 막. 처음엔 화면 밖(아래)에 숨어 있다 */
 #transition-cover {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--color-accent);
+  background: var(--grad);
   transform: translateY(100%);
   pointer-events: none;
+}
+/* 자바스크립트가 있어야 듣는 버튼은 꺼져 있을 때 숨긴다 */
+html:not([data-m]) .js-only {
+  display: none !important;
+}
+.section-label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 30;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #0b57d0;
+  color: #fff;
+  font: 700 0.875rem/1.6 var(--font-mono);
 }

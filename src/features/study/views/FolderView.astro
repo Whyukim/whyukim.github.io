@@ -1,0 +1,22 @@
+---
+// 공부 폴더 화면. 섹션 순서를 바꾸거나 빼려면 아래 줄만 고친다
+import type { Folder, Study } from '../lib/study';
+import FolderIntro from '../sections/FolderIntro.astro';
+import PostGrid from '../sections/PostGrid.astro';
+import Shelf from '../sections/Shelf.astro';
+import Subfolders from '../sections/Subfolders.astro';
+import StudyShell from '../ui/StudyShell.astro';
+
+interface Props {
+  study: Study;
+  folder: Folder;
+}
+const { study, folder } = Astro.props;
+---
+
+<StudyShell study={study} folder={folder.path}>
+  <FolderIntro study={study} folder={folder} />
+  {folder.children.length > 0 && <Subfolders folders={folder.children} />}
+  {folder.series.length > 0 && <Shelf study={study} folder={folder} />}
+  {folder.posts.length > 0 && <PostGrid posts={folder.posts} />}
+</StudyShell>

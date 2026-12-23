@@ -1,8 +1,34 @@
-/* 색 토큰. 시안이 정해지면 바꾼다(지금 값은 임시) */
-@theme {
-  --color-paper: #fbfaf7;
-  --color-ink: #1d1d1f;
-  --color-paper-dark: #111214;
-  --color-ink-dark: #e9e9ec;
-  --color-accent: #3b5bdb;
+/* 색 토큰. 값의 뜻은 docs/specs/shared/design-tokens.md. 화면에서 색 값을 직접 적지 않는다.
+   grad, on-grad, accent가 임시 primary다. 바꿀 때는 이 셋만 고친다 */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --ink: #141414;
+  --sub: #4a4a4a;
+  --soft: #f3f3f3;
+  --line: #dadada;
+  --grad: linear-gradient(100deg, #ffb14a, #ff6a1f);
+  --on-grad: #141414;
+  --accent: #bc3f06;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #1c1c1c;
+  --ink: #f5f5f5;
+  --sub: #cfcfcf;
+  --soft: #2b2b2b;
+  --line: #474747;
+  --accent: #ff9a5c;
+}
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-on-grad: var(--on-grad);
+  --color-accent: var(--accent);
+}
+@utility bg-grad {
+  background-image: var(--grad);
 }

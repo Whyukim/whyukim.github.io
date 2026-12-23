@@ -1,0 +1,20 @@
+---
+// 화면 제목. flipId가 있으면 앞 화면의 카드 제목이 이 자리로 이어진다
+interface Props {
+  title: string;
+  flipId?: string;
+  lead?: string;
+}
+const { title, flipId, lead } = Astro.props;
+---
+
+<h1 class="text-title font-extrabold tracking-[-0.01em]">
+  <span data-flip-id={flipId} class="inline-block">
+    {title}
+  </span>
+</h1>
+{lead && (
+  <p class="text-lead text-sub mt-3" data-flip-dim>
+    {lead}
+  </p>
+)}

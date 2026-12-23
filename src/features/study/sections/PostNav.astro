@@ -1,0 +1,32 @@
+---
+// 글: 이전·다음 글. 없는 쪽은 비운다
+import Section from '../../../shared/ui/Section.astro';
+import { neighbors, type Post, type Study } from '../lib/study';
+
+interface Props {
+  study: Study;
+  post: Post;
+}
+const { study, post } = Astro.props;
+const { prev, next } = neighbors(study, post);
+const box = 'border-line hover:border-ink rounded-card block h-full border px-5.5 py-5 transition-colors duration-200';
+---
+
+{(prev || next) && (
+  <Section name="study/post-nav">
+    <nav aria-label="이전 다음 글" class="mt-18 grid gap-4 md:grid-cols-2">
+      {prev && (
+        <a class={box} href={prev.href} rel="prev">
+          <span class="text-small text-sub block">이전 글</span>
+          <b class="leading-snug">{prev.title}</b>
+        </a>
+      )}
+      {next && (
+        <a class:list={[box, 'text-right md:col-start-2']} href={next.href} rel="next">
+          <span class="text-small text-sub block">다음 글</span>
+          <b class="leading-snug">{next.title}</b>
+        </a>
+      )}
+    </nav>
+  </Section>
+)}

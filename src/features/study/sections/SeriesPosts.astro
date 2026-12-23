@@ -1,0 +1,39 @@
+---
+// 시리즈: 순서대로 놓인 글 목록
+import { formatDate, isoDate } from '../../../shared/lib/date';
+import Icon from '../../../shared/ui/Icon.astro';
+import Section from '../../../shared/ui/Section.astro';
+import type { Series } from '../lib/study';
+
+interface Props {
+  series: Series;
+}
+const { series } = Astro.props;
+---
+
+<Section name="study/series-posts" label="시리즈의 글">
+  <ol class="border-line mt-9 border-t">
+    {series.posts.map((post, i) => (
+      <li>
+        <a
+          href={post.href}
+          data-flip-card
+          class="border-line hover:bg-soft flex items-center gap-6 border-b py-5.5 transition-[padding,background-color] duration-200 hover:px-4"
+        >
+          <span class="text-sub w-8 flex-none text-[22px] font-extrabold">{i + 1}</span>
+          <span class="grow">
+            <b class="block text-[21px] leading-snug">
+              <span data-flip-id={`post:${post.path}`} class="inline-block">
+                {post.title}
+              </span>
+            </b>
+            <time class="text-note text-sub" datetime={isoDate(post.date)}>
+              {formatDate(post.date)}
+            </time>
+          </span>
+          <Icon name="arrow-right" />
+        </a>
+      </li>
+    ))}
+  </ol>
+</Section>
