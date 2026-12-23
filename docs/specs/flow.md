@@ -4,6 +4,7 @@
 화면 하나하나의 자세한 동작은 영역별 명세(`docs/specs/<영역>/`)에 둔다.
 
 - 상태: 초안 (2026-12-14), 시안에서 정한 것 반영 (2026-12-23)
+- 화면별 자세한 명세와 끝났다의 기준: 각 영역 폴더. 명세 목록은 `docs/specs/README.md`
 - 색·글꼴 값: `docs/specs/shared/design-tokens.md`
 - 전환 결정의 근거: `docs/adr/0001-page-transition.md`
 
