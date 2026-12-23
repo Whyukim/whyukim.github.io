@@ -32,7 +32,9 @@ const { study, folder, toc = false } = Astro.props;
   ]}
 >
   <aside aria-label="폴더" class="side max-md:hidden">
-    <h2 class="text-note mb-2 pl-3 font-bold">폴더</h2>
+    <p class="text-note mb-2 pl-3 font-bold" aria-hidden="true">
+      폴더
+    </p>
     <FolderList study={study} current={folder} quiet={toc} />
   </aside>
   <div class="min-w-0">
@@ -40,7 +42,9 @@ const { study, folder, toc = false } = Astro.props;
   </div>
   {toc && (
     <aside aria-label="목차" class="side max-xl:hidden">
-      <h2 class="text-note mb-2 pl-3 font-bold">목차</h2>
+      <p class="text-note mb-2 pl-3 font-bold" aria-hidden="true">
+        목차
+      </p>
       <slot name="toc" />
     </aside>
   )}

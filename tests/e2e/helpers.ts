@@ -27,3 +27,5 @@ export const setMotion = (page: Page, value: 'on' | 'reduce' | 'off') =>
   page.addInitScript((v) => localStorage.setItem('site:motion', v), value);
 export const path = (page: Page) => decodeURI(new URL(page.url()).pathname);
 export const nav = (page: Page) => page.getByRole('navigation', { name: '주요 메뉴' });
+/** Safari는 기본 설정에서 Tab이 링크를 건너뛴다. 모두 가려면 Option+Tab을 누른다 */
+export const tabKey = (browserName: string) => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');

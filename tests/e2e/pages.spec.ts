@@ -1,7 +1,7 @@
 // 모든 화면에 같이 적용하는 기준
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { open, PAGES } from './helpers';
+import { open, PAGES, tabKey } from './helpers';
 
 for (const [name, path] of Object.entries(PAGES)) {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -38,9 +38,9 @@ test('폭 320px에서도 가로로 넘치지 않는다', async ({ page }) => {
   }
 });
 
-test('Tab 첫 번째는 "본문 바로가기"이고 본문으로 간다', async ({ page }) => {
+test('Tab 첫 번째는 "본문 바로가기"이고 본문으로 간다', async ({ page, browserName }) => {
   await open(page, '/about/');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tabKey(browserName));
   const skip = page.getByRole('link', { name: '본문 바로가기' });
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
