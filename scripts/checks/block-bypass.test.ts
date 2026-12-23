@@ -18,6 +18,13 @@ describe('막는 명령', () => {
     'git push --force-with-lease',
     'git push origin +main',
     'gh pr merge 3 --admin --merge',
+    '# don\'t skip\ngit commit --no-verify -m "x"',
+    "cat <<EOF > a.md\ndon't\nEOF\ngit push --force",
+    'bash <<EOF\ngit push --force\nEOF',
+    'if true; then LEFTHOOK=0 git commit -m x; fi',
+    'env -i LEFTHOOK=0 git commit -m x',
+    'echo "$(git push --force)"',
+    "echo 'a\ngit commit --no-verify",
   ])('%s', (command) => expect(reasonToBlock(command)).not.toBeNull());
 });
 
@@ -29,6 +36,9 @@ describe('그냥 두는 명령', () => {
     'git commit -am "x"',
     'git push -u origin harness',
     'git push -n',
+    'git commit -uno -m x',
+    "git commit -m \"$(cat <<'EOF'\ndocs: git push --force는 왜 안 되나 (don't)\nEOF\n)\"",
+    "cat <<'EOF' > a.md\ngit commit --no-verify\nEOF",
     'git log -n 3',
     'gh pr merge 3 --merge',
     'grep -rn "LEFTHOOK=0" docs',

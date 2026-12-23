@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code Stop 훅: 바뀐 파일이 있으면 check:fast를 돌리고, 실패하면 고치게 돌려보낸다.
+# Claude Code Stop 훅: main과 달라진 것이 있으면(커밋했어도) check:fast를 돌리고, 실패하면 고치게 돌려보낸다.
 # 한 번 시킨 일에서 3번째 실패면 더 돌려보내지 않고 사람에게 알린다.
 # 기록: .loop/log.tsv (시각, 세션, 회차, 결과, 실패한 검사). 커밋하지 않는다.
 set -uo pipefail
@@ -15,7 +15,9 @@ console.log(String(j.session_id??"none").replace(/[^\w-]/g,"").slice(0,64)||"non
 }
 
 [ "$agents" -gt 0 ] && exit 0                    # 맡긴 일이 아직 도는 중
-[ -z "$(git status --porcelain)" ] && exit 0     # 바뀐 파일 없음
+# 바뀐 파일도 없고 main과 같은 커밋이면 볼 것이 없다. 커밋해 버린 변경도 검사한다
+base=$(git rev-parse -q --verify origin/main || true)
+[ -z "$(git status --porcelain)" ] && [ "$(git rev-parse HEAD)" = "$base" ] && exit 0
 
 mkdir -p .loop
 count_file=".loop/$session.count"

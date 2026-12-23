@@ -22,7 +22,7 @@ flowchart LR
 - 규칙: 루트 `AGENTS.md` (CLAUDE.md는 `@AGENTS.md`로 불러오기만)
 - 막는 훅: `scripts/checks/block-bypass.mjs`. 검사 건너뛰기, force push, 관리자 권한 합치기를 막는다. 훅이 고장 나면 명령도 막힌다
 - 권한: `.env*`와 금지어 목록 읽기 금지, `gh pr merge`는 사람에게 묻는다
-- 끝낼 때 검사: `scripts/checks/stop-check.sh`. 바뀐 파일이 있을 때만 `check:fast`를 돌린다. 실패하면 고치게 하고, 3번째 실패면 멈추고 알린다. 기록은 `.loop/log.tsv`(커밋 안 함)
+- 끝낼 때 검사: `scripts/checks/stop-check.sh`. `main`과 달라진 것이 있을 때만(커밋했어도) `check:fast`를 돌린다. 실패하면 고치게 하고, 3번째 실패면 멈추고 알린다. 기록은 `.loop/log.tsv`(커밋 안 함)
 - 스킬: `start-work`(일 시작), `verify-work`(검증). 리뷰어: `.claude/agents/reviewer.md`
 - 커밋 전 검사(Lefthook, `lefthook.yml`): gitleaks 기본 규칙, 금지어(레포 밖 목록), 사진 위치정보 지우기, commitlint. push 전: 금지어로 기록 전체
 - PR 검사(`ci.yml`): 비밀키, 금지어(`FORBIDDEN_TOML` Secret), `check:fast`, 빌드, 브라우저 테스트
@@ -37,3 +37,6 @@ flowchart LR
 ## 기록
 
 AI 실수 → 고친 규칙·훅을 여기에 한 건씩 적는다.
+
+- 2026-12-23 틀린 코드를 커밋해 버리면 작업 폴더가 깨끗해져서 끝낼 때 검사를 빠져나갔다 → 커밋한 변경도 보게 고침(`stop-check.sh`)
+- 2026-12-23 막는 훅을 새로 쓰면서 주석이나 heredoc 안의 따옴표 뒤에 온 명령을 놓쳤다(리뷰어가 찾음) → 명령 나누기를 고치고 테스트로 남김(`block-bypass.test.ts`)
