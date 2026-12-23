@@ -1,0 +1,53 @@
+---
+// 작업물 목록: 종류 거르기와 카드. 자바스크립트가 꺼져 있으면 버튼은 숨고 전체가 보인다
+import { Image } from 'astro:assets';
+import Card from '../../../shared/ui/Card.astro';
+import Section from '../../../shared/ui/Section.astro';
+import type { WorkItem } from '../lib/load';
+import { TYPES } from '../lib/works';
+
+interface Props {
+  works: WorkItem[];
+}
+const { works } = Astro.props;
+const FILTERS = [['all', '전체'], ...Object.entries(TYPES)];
+---
+
+<Section name="works/grid" label="작업물 목록">
+  <div role="group" aria-label="종류" class="js-only mt-8 mb-7 flex flex-wrap gap-2">
+    {FILTERS.map(([value, label]) => (
+      <button
+        type="button"
+        data-filter={value}
+        aria-pressed={value === 'all' ? 'true' : 'false'}
+        class="bg-soft aria-pressed:bg-grad aria-pressed:text-on-grad text-note min-h-11.5 rounded-full px-5 font-semibold"
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+  <ul data-works class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {works.map((work, i) => (
+      <li data-type={work.type}>
+        <Card href={work.href} title={work.title} flipId={`work:${work.name}`} description={work.summary} headingLevel="h2">
+          <Image
+            slot="picture"
+            src={work.thumbnail}
+            alt=""
+            widths={[400, 800]}
+            sizes="(min-width: 64rem) 400px, (min-width: 40rem) 50vw, 100vw"
+            loading={i < 3 ? 'eager' : 'lazy'}
+            class="aspect-video w-full object-cover"
+          />
+          {TYPES[work.type]}
+        </Card>
+      </li>
+    ))}
+  </ul>
+  <p data-empty role="status" hidden={works.length > 0} class="bg-soft rounded-card px-5 py-16 text-center">
+    {works.length ? '이 종류의 작업물이 아직 없습니다.' : '아직 작업물이 없습니다.'}
+  </p>
+</Section>
+<script>
+  import '../lib/filter';
+</script>

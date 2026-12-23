@@ -1,0 +1,35 @@
+---
+// 메인 4: 최근 글 3개. 겹쳐 열리는 창 모양
+import { formatDate, isoDate } from '../../../shared/lib/date';
+import Section from '../../../shared/ui/Section.astro';
+
+interface Props {
+  posts: { title: string; href: string; date: Date; folder: string }[];
+}
+const { posts } = Astro.props;
+const PLACE = ['md:left-0 md:top-0', 'md:left-[31%] md:top-24', 'md:right-0 md:top-48'];
+---
+
+<Section name="home/recent-posts" class="mx-auto max-w-[1180px] px-4.5 pt-[10svh] pb-[14svh] md:px-7">
+  <h2 class="home-title mb-9">최근 글</h2>
+  <ul data-motion="pop-in" class="relative grid gap-4 md:block md:h-100">
+    {posts.map((p, i) => (
+      <li data-pop class:list={['md:absolute md:w-2/5', PLACE[i]]}>
+        <a href={p.href} class="border-line bg-bg hover:border-accent block overflow-hidden rounded-[14px] border-2">
+          <span class="bg-soft text-small flex h-10.5 items-center gap-2 px-3.5 font-mono font-medium">
+            <i class="bg-accent size-2.5 rounded-full" aria-hidden="true" />
+            <i class="bg-ink size-2.5 rounded-full" aria-hidden="true" />
+            <i class="bg-ink size-2.5 rounded-full" aria-hidden="true" />
+            <span class="ml-1.5">{p.folder}</span>
+          </span>
+          <span class="block px-5.5 pt-5 pb-6">
+            <b class="block text-xl leading-snug">{p.title}</b>
+            <time class="text-small text-sub" datetime={isoDate(p.date)}>
+              {formatDate(p.date)}
+            </time>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>

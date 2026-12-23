@@ -20,6 +20,15 @@ function read<T extends string>(key: string, allowed: readonly T[]): T | null {
   }
 }
 
+/** 저장소를 못 써도(사생활 모드 등) 고른 값은 이 화면에서 그대로 듣는다 */
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // 저장만 못 한다
+  }
+}
+
 function osPrefersReducedMotion(): boolean {
   return isBrowser && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -38,9 +47,12 @@ function create(): Stores {
   const $motion = atom<Motion>(initialMotion());
   if (isBrowser) {
     $theme.subscribe((v) => {
-      localStorage.setItem(THEME_KEY, v);
       applyTheme(v);
     });
+    $motion.subscribe((v) => {
+      document.documentElement.dataset.m = v;
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme($theme.get()));
     // 저장된 값이 없을 때만 운영체제 설정 변화를 따라간다
     window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
       if (read(MOTION_KEY, ['on', 'reduce', 'off'] as const) === null) $motion.set(e.matches ? 'reduce' : 'on');
@@ -61,6 +73,11 @@ export const $motion = stores.$motion;
 
 /** 사용자가 고른 값만 저장한다. 저장된 값이 없으면 운영체제 설정을 계속 따른다 */
 export function setMotion(v: Motion) {
-  localStorage.setItem(MOTION_KEY, v);
+  write(MOTION_KEY, v);
   $motion.set(v);
+}
+
+export function setTheme(v: Theme) {
+  write(THEME_KEY, v);
+  $theme.set(v);
 }

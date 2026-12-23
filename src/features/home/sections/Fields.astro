@@ -1,0 +1,60 @@
+---
+// 메인 2: 공부 분야마다 한 문장. 고정된 채 하나씩 바뀐다. 분야가 늘면 문장이 저절로 는다
+import Section from '../../../shared/ui/Section.astro';
+
+interface Props {
+  fields: { title: string; href: string; sentence: string }[];
+}
+const { fields } = Astro.props;
+---
+
+<Section name="home/fields" motion="sentences" label="공부 분야" class="fields">
+  {fields.map((f) => (
+    <div class="sentence" data-sentence>
+      <a href={f.href} class="bg-grad text-on-grad text-note mb-4 inline-flex min-h-11 items-center rounded-full px-5 font-bold">
+        {f.title}
+      </a>
+      <h2>
+        {/* 글자마다 나누면 화면 낭독기가 한 자씩 읽으므로, 읽을 글과 보일 글을 따로 둔다 */}
+        <span class="sr-only">{f.sentence}</span>
+        <span aria-hidden="true">
+          {f.sentence.split(' ').map((word, i) => (
+            <Fragment>
+              {i > 0 && ' '}
+              <span class="inline-block">
+                {[...word].map((c) => (
+                  <span data-char>{c}</span>
+                ))}
+              </span>
+            </Fragment>
+          ))}
+        </span>
+      </h2>
+    </div>
+  ))}
+</Section>
+
+<style>
+  .fields {
+    padding: 8svh 0;
+  }
+  .sentence {
+    width: min(1000px, 90vw);
+    margin: 0 auto 9svh;
+    text-align: center;
+    font-size: clamp(2rem, 4.6vw, 3.75rem);
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  :global([data-m='on']) .fields {
+    height: 100svh;
+    padding: 0;
+  }
+  :global([data-m='on']) .sentence {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    translate: -50% -50%;
+  }
+</style>

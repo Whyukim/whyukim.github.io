@@ -18,6 +18,7 @@ AI 도구(Claude Code, Codex)가 이 레포에서 일할 때 지키는 규칙. �
 - `src/pages/` 주소. 여기서 영역 데이터를 모아 아래로 넘긴다
 - `src/widgets/` 틀(layouts, header, footer)
 - `src/features/<영역>/` 영역(study, works, about, home, settings). 화면은 `views/`, 규칙은 `lib/`, 밖에는 `index.ts`로만 연다
+- 화면은 번호 붙은 섹션(`src/features/<영역>/sections/`)을 이어 붙여 만든다. 섹션 번호표는 `docs/specs/sections.md`, 움직임은 `src/shared/motion/`에 이름을 붙여 둔다(docs/adr/0002)
 - `src/shared/` 공통(ui, lib, head, transitions, preferences, styles)
 - 부르는 방향은 pages → widgets → features → shared 한 방향. 영역끼리는 서로 부르지 않는다. ESLint(boundaries)가 막는다
 - 단위 테스트는 코드 옆 `*.test.ts`, E2E는 `tests/e2e/`, 검사 스크립트는 `scripts/checks/`

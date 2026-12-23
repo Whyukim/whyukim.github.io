@@ -1,0 +1,23 @@
+---
+// 옛 주소에서 새 주소로 넘겨 주는 빈 페이지. GitHub Pages는 서버에서 넘길 수 없어 문서가 스스로 넘긴다
+interface Props {
+  to: string;
+  title: string;
+}
+const { to, title } = Astro.props;
+---
+
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta http-equiv="refresh" content={`0;url=${encodeURI(to)}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, Astro.site)} />
+  </head>
+  <body>
+    <p>
+      주소가 바뀌었습니다. <a href={to}>{title}</a>
+    </p>
+  </body>
+</html>

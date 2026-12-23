@@ -1,0 +1,67 @@
+---
+// 부품을 모아 보는 개발용 화면(/dev/parts/). 배포본에는 만들지 않는다
+import Badge from '../../shared/ui/Badge.astro';
+import Button from '../../shared/ui/Button.astro';
+import Card from '../../shared/ui/Card.astro';
+import Container from '../../shared/ui/Container.astro';
+import Face from '../../shared/ui/Face.astro';
+import Icon from '../../shared/ui/Icon.astro';
+import Logo from '../../shared/ui/Logo.astro';
+import PageTitle from '../../shared/ui/PageTitle.astro';
+import SectionHeading from '../../shared/ui/SectionHeading.astro';
+import BaseLayout from '../../widgets/layouts/BaseLayout.astro';
+
+export const getStaticPaths = () => (import.meta.env.DEV ? [{ params: { page: 'parts' } }] : []);
+const COLORS = ['bg', 'ink', 'sub', 'soft', 'line', 'grad', 'accent'];
+const ICONS = ['arrow-right', 'arrow-left', 'arrow-up', 'arrow-up-right', 'chevron-down', 'link', 'x'];
+const MOTIONS = ['zoom-away', 'sentences', 'draw-line', 'slide-in', 'pop-in', 'rise-in', 'grow-and-pan'];
+---
+
+<BaseLayout title="부품 모음">
+  <Container>
+    <PageTitle title="부품 모음" lead="여러 화면이 같이 쓰는 부품입니다. 하나를 고치면 모두 바뀝니다." />
+    <SectionHeading title="색" note="shared/styles/tokens/color.css" />
+    <ul class="flex flex-wrap gap-4">
+      {COLORS.map((c) => (
+        <li>
+          <span class="border-line block h-16 w-28 rounded-xl border" style={`background:var(--${c})`} />
+          {c}
+        </li>
+      ))}
+    </ul>
+    <SectionHeading title="버튼" note="Button.astro" />
+    <div class="flex flex-wrap items-center gap-3">
+      <Button href="#" kind="main">
+        main
+      </Button>
+      <Button href="#" kind="dark">
+        dark
+      </Button>
+      <Button href="#">line</Button>
+      <Button href="#" external>
+        external
+      </Button>
+      <Badge>공부 중</Badge>
+    </div>
+    <SectionHeading title="카드" note="Card.astro" />
+    <div class="max-w-sm">
+      <Card href="#" title="카드 제목" description="카드 설명입니다">
+        2026년 12월 23일
+      </Card>
+    </div>
+    <SectionHeading title="아이콘과 그림" note="Icon, Logo, Face" />
+    <div class="flex flex-wrap items-center gap-5">
+      {ICONS.map((name) => (
+        <Icon name={name} />
+      ))}
+      <Logo class="size-16" />
+      <Face wave class="size-40" />
+    </div>
+    <SectionHeading title="움직임 이름" note="shared/motion" />
+    <ul class="flex flex-wrap gap-2">
+      {MOTIONS.map((m) => (
+        <li class="bg-soft rounded-lg px-3 py-1 font-mono">{m}</li>
+      ))}
+    </ul>
+  </Container>
+</BaseLayout>

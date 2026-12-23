@@ -1,5 +1,6 @@
-/* 움직임 토큰. GSAP 시간은 src/shared/transitions에 있고, CSS 전환은 이 값을 쓴다 */
+/* 움직임 토큰. GSAP 시간은 src/shared/transitions와 src/shared/motion에 있고, CSS 전환은 이 값을 쓴다 */
 @theme {
   --duration-fast: 150ms;
-  --duration-base: 300ms;
+  --duration-base: 260ms;
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

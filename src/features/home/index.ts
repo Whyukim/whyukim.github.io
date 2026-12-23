@@ -1,1 +1,1 @@
-export { default as Home } from './views/Home.astro';
+export { default as HomeView } from './views/HomeView.astro';

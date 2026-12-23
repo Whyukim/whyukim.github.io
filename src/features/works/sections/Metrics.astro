@@ -1,0 +1,20 @@
+---
+// 프로젝트: 수치. 값과 무엇을 잰 것인지 같이 보여 준다
+import Section from '../../../shared/ui/Section.astro';
+
+interface Props {
+  metrics: { value: string; label: string }[];
+}
+const { metrics } = Astro.props;
+---
+
+<Section name="works/metrics" label="수치">
+  <dl class="mt-10 grid gap-3 md:grid-cols-3 md:gap-5">
+    {metrics.map((m) => (
+      <div data-motion="rise-in" class="bg-soft flex flex-col-reverse justify-end rounded-[20px] px-5.5 py-5 md:p-7">
+        <dt class="text-sub">{m.label}</dt>
+        <dd class="text-[clamp(28px,3.4vw,44px)] leading-tight font-bold">{m.value}</dd>
+      </div>
+    ))}
+  </dl>
+</Section>

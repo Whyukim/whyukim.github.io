@@ -1,33 +1,41 @@
 ---
+import type { ComponentProps } from 'astro/types';
+import { USE_SAMPLE } from '../../shared/config';
 import BaseHead from '../../shared/head/BaseHead.astro';
 import Cover from '../../shared/ui/Cover.astro';
-import Header from '../header/Header.astro';
 import Footer from '../footer/Footer.astro';
+import Header from '../header/Header.astro';
 
-interface Props {
-  title: string;
-  description?: string;
-}
-const { title, description } = Astro.props;
+type Props = ComponentProps<typeof BaseHead>;
 ---
 
 <html lang="ko">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead {...Astro.props} />
+    <slot name="head" />
   </head>
-  <body class="min-h-screen font-sans">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:p-2">
-      본문으로 건너뛰기
+  <body class="flex min-h-screen flex-col font-sans">
+    <a href="#main" class="bg-ink text-bg sr-only z-60 px-4.5 py-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-4">
+      본문 바로가기
     </a>
     <Header />
-    <!-- Swup은 이 안만 바꿔 끼운다. 머리글, 바닥글, 막은 그대로 남는다 -->
-    <main id="main">
+    <!-- Swup은 이 안만 바꿔 끼운다. 머리글, 바닥글, 막은 그대로 남는다.
+         flex로 두면 GSAP이 고정 섹션 자리를 비워 두지 않아 다음 섹션이 겹친다 -->
+    <main id="main" tabindex="-1" class="grow">
       <slot />
     </main>
     <Footer />
+    <p
+      id="toast"
+      role="status"
+      class="bg-ink text-bg text-note pointer-events-none fixed bottom-7 left-1/2 z-55 -translate-x-1/2 rounded-2xl px-5 py-3 whitespace-nowrap opacity-0 transition-opacity duration-150 data-on:opacity-100"
+    ></p>
     <Cover />
     <script>
       import '../../shared/transitions/swup';
     </script>
+    {USE_SAMPLE && <script>
+      import '../../shared/lib/section-labels';
+    </script>}
   </body>
 </html>

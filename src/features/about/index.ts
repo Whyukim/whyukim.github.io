@@ -1,1 +1,1 @@
-export { default as About } from './views/About.astro';
+export { default as AboutView } from './views/AboutView.astro';

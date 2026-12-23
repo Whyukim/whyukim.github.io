@@ -1,0 +1,40 @@
+---
+// 글: 상위 경로, 제목, 링크 복사, 날짜, 공부 중 표시
+import { formatDate, isoDate } from '../../../shared/lib/date';
+import Badge from '../../../shared/ui/Badge.astro';
+import Icon from '../../../shared/ui/Icon.astro';
+import PageTitle from '../../../shared/ui/PageTitle.astro';
+import Section from '../../../shared/ui/Section.astro';
+import { trail, type Post, type Study } from '../lib/study';
+import Crumbs from '../ui/Crumbs.astro';
+
+interface Props {
+  study: Study;
+  post: Post;
+}
+const { study, post } = Astro.props;
+---
+
+<Section name="study/post-head">
+  <Crumbs folders={trail(study, post.folder)} />
+  <div class="flex items-start gap-2.5">
+    <PageTitle title={post.title} flipId={`post:${post.path}`} />
+    <button
+      type="button"
+      data-copy-link
+      aria-label="링크 복사"
+      class="js-only hover:bg-soft mt-1.5 grid size-11 flex-none place-items-center rounded-full"
+    >
+      <Icon name="link" />
+    </button>
+  </div>
+  <p class="text-note text-sub mt-3 mb-9 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+    <time datetime={isoDate(post.date)}>{formatDate(post.date)}</time>
+    {post.updated && (
+      <span>
+        고침 <time datetime={isoDate(post.updated)}>{formatDate(post.updated)}</time>
+      </span>
+    )}
+    {post.status === 'studying' && <Badge>공부 중</Badge>}
+  </p>
+</Section>

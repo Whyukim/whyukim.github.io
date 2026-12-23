@@ -1,0 +1,24 @@
+---
+// 상위 경로. 가장 위 폴더에서는 아무것도 없다
+import type { Folder } from '../lib/study';
+
+interface Props {
+  folders: Folder[];
+}
+const { folders } = Astro.props;
+---
+
+{folders.length > 0 && (
+  <nav aria-label="상위 경로" class="text-note text-sub mb-2">
+    <ol class="flex flex-wrap items-center gap-x-2">
+      {folders.map((f, i) => (
+        <li class="flex items-center gap-2">
+          {i > 0 && <span aria-hidden="true">›</span>}
+          <a href={f.href} class="inline-flex min-h-11 items-center underline underline-offset-4">
+            {f.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

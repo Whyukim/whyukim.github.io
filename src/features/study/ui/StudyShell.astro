@@ -1,0 +1,82 @@
+---
+// 공부 영역의 틀: 왼쪽 폴더 목록, 가운데 섹션들, 오른쪽 목차(글일 때만)
+import Sheet from '../../../shared/ui/Sheet.astro';
+import type { Study } from '../lib/study';
+import FolderList from './FolderList.astro';
+
+interface Props {
+  study: Study;
+  folder: string;
+  toc?: boolean;
+}
+const { study, folder, toc = false } = Astro.props;
+---
+
+<div
+  class="study-tools bg-bg max-w-page sticky z-20 mx-auto flex w-full gap-2 px-4.5 py-2.5 md:hidden"
+  class:list={{ 'has-toc': toc }}
+>
+  <Sheet id="folder-sheet" title="폴더">
+    <FolderList study={study} current={folder} quiet={toc} />
+  </Sheet>
+  {toc && (
+    <Sheet id="toc-sheet" title="목차">
+      <slot name="toc" />
+    </Sheet>
+  )}
+</div>
+<div
+  class:list={[
+    'max-w-page mx-auto grid w-full grow gap-14 px-4.5 pt-6 pb-18 md:grid-cols-[216px_minmax(0,1fr)] md:px-8 md:pt-11 md:pb-28',
+    toc && 'xl:grid-cols-[216px_minmax(0,1fr)_200px]',
+  ]}
+>
+  <aside aria-label="폴더" class="side max-md:hidden">
+    <p class="text-note mb-2 pl-3 font-bold" aria-hidden="true">
+      폴더
+    </p>
+    <FolderList study={study} current={folder} quiet={toc} />
+  </aside>
+  <div class="min-w-0">
+    <slot />
+  </div>
+  {toc && (
+    <aside aria-label="목차" class="side max-xl:hidden">
+      <p class="text-note mb-2 pl-3 font-bold" aria-hidden="true">
+        목차
+      </p>
+      <slot name="toc" />
+    </aside>
+  )}
+</div>
+
+<style>
+  .side {
+    position: sticky;
+    top: 1.75rem;
+    align-self: start;
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
+    transition: top 0.26s;
+  }
+  .study-tools {
+    top: 0;
+    transition: top 0.26s;
+  }
+  :global(html[data-head='shown']) .side {
+    top: 6rem;
+  }
+  :global(html[data-head='shown']) .study-tools {
+    top: var(--spacing-header);
+  }
+  /* 목차가 옆에 못 들어가는 폭에서는 목차 버튼이 필요하다 */
+  @media (min-width: 48rem) and (max-width: 79.99rem) {
+    .study-tools.has-toc {
+      display: flex;
+      padding-inline: 2rem;
+    }
+    .study-tools.has-toc > :global([data-sheet='folder-sheet']) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+// 목차(h2, h3). 읽는 위치 표시는 post.ts가 한다
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+const { headings } = Astro.props;
+---
+
+<ul data-toc class="text-note grid">
+  {headings.map((h) => (
+    <li>
+      <a
+        href={`#${h.slug}`}
+        class:list={[
+          'text-sub hover:bg-soft aria-[current]:bg-grad aria-[current]:text-on-grad flex min-h-11 items-center rounded-xl py-2 pr-3 leading-snug aria-[current]:font-bold',
+          h.depth === 3 ? 'pl-7' : 'pl-3',
+        ]}
+      >
+        {h.text}
+      </a>
+    </li>
+  ))}
+</ul>

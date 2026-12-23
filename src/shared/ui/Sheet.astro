@@ -1,0 +1,52 @@
+---
+// 폰에서 아래에서 올라오는 창과 그 창을 여는 버튼. 안의 링크를 누르면 닫힌다
+interface Props {
+  id: string;
+  title: string;
+  class?: string;
+}
+const { id, title, class: className } = Astro.props;
+import Icon from './Icon.astro';
+---
+
+<button
+  type="button"
+  data-sheet={id}
+  aria-haspopup="dialog"
+  class:list={['js-only border-line text-note min-h-11 rounded-full border px-4.5 font-semibold', className]}
+>
+  {title}
+</button>
+<dialog
+  id={id}
+  aria-labelledby={`${id}-title`}
+  class="bg-bg text-ink mx-0 mt-auto mb-0 max-h-[80svh] w-full max-w-none rounded-t-3xl p-0 backdrop:bg-black/50"
+>
+  <div class="p-6">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 id={`${id}-title`} class="text-heading font-bold">
+        {title}
+      </h2>
+      <button type="button" data-sheet-close aria-label="닫기" class="hover:bg-soft grid size-11 place-items-center rounded-full">
+        <Icon name="x" />
+      </button>
+    </div>
+    <slot />
+  </div>
+</dialog>
+<script>
+  import { onPage } from '../lib/page';
+
+  onPage('sheet', (root) => {
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      const open = el.closest<HTMLElement>('[data-sheet]');
+      if (open) open.focus(); // Safari는 눌러도 포커스를 주지 않는다
+      if (open) return (document.getElementById(open.dataset.sheet!) as HTMLDialogElement).showModal();
+      const dialog = el.closest('dialog');
+      if (dialog && (el === dialog || el.closest('[data-sheet-close], a'))) dialog.close();
+    };
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
+  });
+</script>

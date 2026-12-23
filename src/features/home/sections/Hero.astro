@@ -1,0 +1,97 @@
+---
+// 메인 1: 한 줄 소개, 입구 두 개, 모니터 속 3D 캐릭터. 내리면 모니터 속으로 빨려 들어간다
+import Character from '../../../shared/character/Character.astro';
+import Button from '../../../shared/ui/Button.astro';
+import Section from '../../../shared/ui/Section.astro';
+---
+
+<Section name="home/hero" motion="zoom-away" class="hero">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="monitor" data-zoom="near" aria-hidden="true">
+    <span>~/whyukim</span>
+  </div>
+  <div class="neck" data-zoom="near" aria-hidden="true"></div>
+  <div class="stage" data-zoom="far">
+    <Character mode="follow" class="size-full" />
+  </div>
+  <div class="text" data-zoom="fade">
+    <h1 class="text-display font-extrabold">컴퓨터 속을 여행하는 개발자</h1>
+    <p class="mt-2.5 text-lg font-medium">화면이 그려지는 길을 따라가며 배우고 만듭니다.</p>
+    <div class="mt-5 flex justify-center gap-3">
+      <Button href="/study/" kind="main">
+        공부
+      </Button>
+      <Button href="/works/" class="bg-bg">
+        작업물
+      </Button>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .hero {
+    height: calc(100svh - var(--spacing-header));
+    min-height: 600px;
+    overflow: hidden;
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--soft) 1px, transparent 1px), linear-gradient(90deg, var(--soft) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transform-origin: 50% 62%;
+    pointer-events: none;
+  }
+  .text {
+    position: absolute;
+    inset: 4svh 0 auto;
+    z-index: 3;
+    padding-inline: 1.25rem;
+    text-align: center;
+  }
+  .monitor {
+    position: absolute;
+    left: 50%;
+    top: 62%;
+    width: min(820px, 86vw);
+    height: min(420px, 46svh);
+    translate: -50% -50%;
+    border: 16px solid var(--ink);
+    border-radius: 22px;
+    background: var(--bg);
+  }
+  .monitor span {
+    position: absolute;
+    left: 18px;
+    top: 12px;
+    color: var(--sub);
+    font: 500 16px var(--font-mono);
+  }
+  .neck {
+    position: absolute;
+    left: 50%;
+    top: calc(62% + min(210px, 23svh));
+    width: 120px;
+    height: 7svh;
+    margin-left: -60px;
+    border-radius: 0 0 14px 14px;
+    background: var(--ink);
+  }
+  @media (max-width: 56.25rem) {
+    .stage {
+      top: 4%;
+    }
+    .monitor {
+      top: 66%;
+      height: min(380px, 44svh);
+    }
+    .neck {
+      top: calc(66% + min(190px, 22svh));
+    }
+  }
+</style>

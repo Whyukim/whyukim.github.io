@@ -1,0 +1,56 @@
+---
+// 404: 길 잃은 캐릭터(누르면 반응, 임시), 안내 글, 입구. 3D를 못 불러오면 숫자 0이 그대로 보인다
+import Character from '../../../shared/character/Character.astro';
+import Button from '../../../shared/ui/Button.astro';
+import Section from '../../../shared/ui/Section.astro';
+---
+
+<Section name="lost/lost" class="flex flex-col items-center text-center">
+  <p data-say role="status" class="bg-soft min-h-12 rounded-full px-5 py-2.5 text-lg font-bold">
+    여기가 어디죠?
+  </p>
+  <div class="mt-2 flex items-center justify-center text-[clamp(110px,22vw,300px)] leading-none font-extrabold tracking-[-0.04em]">
+    <span aria-hidden="true">4</span>
+    <button
+      type="button"
+      data-lost
+      aria-label="길 잃은 캐릭터 불러 보기"
+      class="relative h-55 w-37.5 flex-none rounded-4xl md:h-[min(400px,50vw)] md:w-[min(300px,38vw)]"
+    >
+      <Character mode="lost" class="absolute inset-0 grid place-items-center">
+        <span class="zero" aria-hidden="true">
+          0
+        </span>
+      </Character>
+    </button>
+    <span aria-hidden="true">4</span>
+  </div>
+  <h1 class="text-title mt-5 font-extrabold">없는 페이지입니다</h1>
+  <p class="text-lead text-sub mt-3">주소가 바뀌었거나 잘못 적혔습니다.</p>
+  <div class="mt-7 flex gap-3">
+    <Button href="/study/" kind="main">
+      공부
+    </Button>
+    <Button href="/works/">작업물</Button>
+  </div>
+</Section>
+
+<style>
+  :global([data-ready]) > .zero {
+    visibility: hidden;
+  }
+</style>
+<script>
+  import { onPage } from '../../../shared/lib/page';
+
+  const SAYS = ['깜짝이야!', '한 바퀴 돌아도 모르겠어요', '저쪽으로 가 볼까요?'];
+
+  onPage('lost', (root) => {
+    const button = root.querySelector('[data-lost]');
+    if (!button) return;
+    let n = 0;
+    const onClick = () => (root.querySelector('[data-say]')!.textContent = SAYS[n++ % SAYS.length]);
+    button.addEventListener('click', onClick);
+    return () => button.removeEventListener('click', onClick);
+  });
+</script>

@@ -1,0 +1,26 @@
+---
+// 프로젝트 화면. 없는 것은 자리째 뺀다
+import Container from '../../../shared/ui/Container.astro';
+import { renderWork, type WorkItem } from '../lib/load';
+import Gallery from '../sections/Gallery.astro';
+import Metrics from '../sections/Metrics.astro';
+import ProjectHead from '../sections/ProjectHead.astro';
+import ProjectLinks from '../sections/ProjectLinks.astro';
+import Story from '../sections/Story.astro';
+
+interface Props {
+  work: WorkItem;
+}
+const { work } = Astro.props;
+const { Content } = await renderWork(work);
+---
+
+<Container>
+  <ProjectHead work={work} />
+  <Story>
+    <Content />
+  </Story>
+  {work.metrics.length > 0 && <Metrics metrics={work.metrics} />}
+  {work.gallery.length > 0 && <Gallery images={work.gallery} />}
+  <ProjectLinks links={work.links} />
+</Container>

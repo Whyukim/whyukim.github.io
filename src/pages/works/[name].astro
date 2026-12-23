@@ -1,0 +1,13 @@
+---
+import { getWorks, ProjectView, type WorkItem } from '../../features/works';
+import BaseLayout from '../../widgets/layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  return (await getWorks()).map((work) => ({ params: { name: work.name }, props: { work } }));
+}
+const { work } = Astro.props as { work: WorkItem };
+---
+
+<BaseLayout title={`${work.title} · whyukim`} description={work.summary} og={`works/${work.name}`}>
+  <ProjectView work={work} />
+</BaseLayout>

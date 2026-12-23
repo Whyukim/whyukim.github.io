@@ -1,0 +1,35 @@
+---
+// 프로젝트: 이름, 요약, 기간·역할·팀·기술. 없는 칸은 뺀다
+import Icon from '../../../shared/ui/Icon.astro';
+import PageTitle from '../../../shared/ui/PageTitle.astro';
+import Section from '../../../shared/ui/Section.astro';
+import type { WorkItem } from '../lib/load';
+import { formatPeriod } from '../lib/works';
+
+interface Props {
+  work: WorkItem;
+}
+const { work } = Astro.props;
+const FACTS = [
+  ['기간', formatPeriod(work.period)],
+  ['회사', work.company],
+  ['역할', work.role],
+  ['팀', work.team],
+  ['기술', work.stack.join(', ')],
+].filter(([, value]) => value);
+---
+
+<Section name="works/project-head">
+  <a href="/works/" class="mb-2 inline-flex min-h-11 items-center gap-1.5 font-semibold">
+    <Icon name="arrow-left" /> 작업물 목록
+  </a>
+  <PageTitle title={work.title} flipId={`work:${work.name}`} lead={work.summary} />
+  <dl class="border-line mt-10 grid grid-cols-2 gap-6 border-y py-6 md:flex md:gap-14">
+    {FACTS.map(([label, value]) => (
+      <div>
+        <dt class="text-small text-sub">{label}</dt>
+        <dd class="mt-0.5 text-lg font-bold">{value}</dd>
+      </div>
+    ))}
+  </dl>
+</Section>

@@ -1,0 +1,21 @@
+---
+// 프로젝트: 바깥 링크와 목록으로
+import Button from '../../../shared/ui/Button.astro';
+import Section from '../../../shared/ui/Section.astro';
+
+interface Props {
+  links: { label: string; url: string }[];
+}
+const { links } = Astro.props;
+---
+
+<Section name="works/links" label="링크">
+  <div class="mt-10 flex flex-wrap gap-3">
+    {links.map((l, i) => (
+      <Button href={l.url} kind={i ? 'line' : 'dark'} external>
+        {l.label}
+      </Button>
+    ))}
+    <Button href="/works/">작업물 목록</Button>
+  </div>
+</Section>

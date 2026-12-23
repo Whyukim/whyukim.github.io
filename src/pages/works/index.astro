@@ -1,8 +1,10 @@
 ---
+import { getWorks, WorksView } from '../../features/works';
 import BaseLayout from '../../widgets/layouts/BaseLayout.astro';
-import { WorksIndex } from '../../features/works';
+
+const works = await getWorks();
 ---
 
-<BaseLayout title="작업물 · whyukim">
-  <WorksIndex />
+<BaseLayout title="작업물 · whyukim" description="만든 것과 실험을 모았습니다">
+  <WorksView works={works} />
 </BaseLayout>

@@ -1,0 +1,105 @@
+---
+// 폴더: 책장. 시리즈가 책 한 권이고, 글이 많을수록 두껍다. 폰에서는 책등 대신 표지가 보인다(임시)
+import Section from '../../../shared/ui/Section.astro';
+import SectionHeading from '../../../shared/ui/SectionHeading.astro';
+import type { Folder, Study } from '../lib/study';
+import { bookColor } from '../ui/book';
+
+interface Props {
+  study: Study;
+  folder: Folder;
+}
+const { study, folder } = Astro.props;
+const HEIGHTS = [252, 226, 268, 240];
+---
+
+<Section name="study/shelf">
+  <SectionHeading title="책장" note={`시리즈 ${folder.series.length}개`} />
+  <ul class="shelf">
+    {folder.series.map((s, i) => (
+      <li>
+        <a
+          href={s.href}
+          data-flip-card
+          class:list={['book border', bookColor(study, s)]}
+          style={`--n:${Math.min(s.posts.length, 12)};--h:${HEIGHTS[i % 4]}px`}
+        >
+          <span class="face" data-flip-id={`series:${s.path}`} aria-hidden="true" />
+          <b>{s.name}</b>
+          <span class="count">{s.posts.length}편</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0 5px;
+    padding: 20px 22px 0;
+    border-bottom: 12px solid var(--ink);
+    border-radius: 0 0 3px 3px;
+  }
+  .book {
+    position: relative;
+    width: calc(44px + var(--n) * 8px);
+    height: var(--h);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0 14px;
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+    transition: transform 0.24s var(--ease-soft);
+  }
+  .book:hover,
+  .book:focus-visible {
+    transform: translateY(-16px);
+  }
+  /* 시리즈 화면의 표지로 이어지는 면 */
+  .face {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+  .book b {
+    writing-mode: vertical-rl;
+    max-height: 210px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .count {
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (max-width: 47.99rem) {
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 14px;
+      padding: 0;
+      border: 0;
+    }
+    .book {
+      width: auto;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      align-items: flex-start;
+      padding: 18px 16px;
+      border-radius: 5px 12px 12px 5px;
+      border-bottom-width: 1px;
+    }
+    .book b {
+      writing-mode: horizontal-tb;
+      max-height: none;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+  }
+</style>

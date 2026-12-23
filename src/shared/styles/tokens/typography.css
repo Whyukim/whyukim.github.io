@@ -1,4 +1,16 @@
-/* 글꼴 토큰. Pretendard 직접 호스팅(동적 서브셋)은 아직 안 함 → docs/backlog.md */
+/* 글꼴 토큰. 14px보다 작게 쓰지 않는다 */
 @theme {
   --font-sans: 'Pretendard Variable', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --text-small: 0.9375rem;
+  --text-note: 1rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65;
+  --text-lead: 1.1875rem;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.35;
+  --text-title: clamp(2rem, 4vw, 3rem);
+  --text-title--line-height: 1.22;
+  --text-display: clamp(2.25rem, 5.2vw, 4.125rem);
+  --text-display--line-height: 1.15;
 }
