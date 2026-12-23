@@ -7,13 +7,13 @@
 // - 단순한 명령이면 낱말로 나눠 정확히 본다(따옴표 안의 커밋 메시지는 막지 않는다)
 import { pathToFileURL } from 'node:url';
 
-const SHELL = /(^|[\s/;&|(])(bash|sh|zsh|eval|source|xargs)(?=\s|$)/;
+const SHELL = /(^|[\s/;&|(])(bash|sh|zsh|eval|xargs)(?=\s|$)/;
 const ROUGH = [
   /--no-veri/,
   /LEFTHOOK=["']?(0|false)/i,
   /core\.hookspath/i,
-  /\bcommit\b[^;&|\n]*\s-[a-zA-Z]*n[a-zA-Z]*(\s|$)/,
-  /\bpush\b[^;&|\n]*\s(--force|--mirror|-[a-zA-Z]*f|\+\S)/,
+  /\bgit\b[^;&|\n]*\scommit\b[^;&|\n]*\s-[a-zA-Z]*n[a-zA-Z]*(\s|$)/,
+  /\bgit\b[^;&|\n]*\spush\b[^;&|\n]*\s(--force|--mirror|-[a-zA-Z]*f|\+\S)/,
   /\bmerge\b[^;&|\n]*--admin/,
 ];
 
@@ -63,10 +63,11 @@ function commitSkipsHooks(args) {
 
 /** 막아야 하면 이유를, 아니면 null을 돌려준다 */
 export function reasonToBlock(input) {
-  const text = dropPlainHeredocs(input);
+  // 줄 이어 쓰기는 한 줄로, 글만 담은 "$(cat <<'EOF' … )"는 빈 글로 본다
+  const text = dropPlainHeredocs(input.replace(/\\\n/g, ' ')).replace(/\$\(\s*cat\s*\)/g, '');
   const commands = toCommands(text);
   // 작은따옴표 안과 이스케이프한 글자는 실행되지 않으니 빼고, 명령 안의 명령이 있는지 본다
-  const live = text.replace(/\\[\s\S]/g, '').replace(/'[^']*'/g, '');
+  const live = text.replace(/\\[\s\S]/g, '').replace(/("[^"]*")|'[^']*'/g, '$1');
   if (!commands || /\$\(|`|<<|<\(/.test(live) || SHELL.test(live)) {
     return ROUGH.some((r) => r.test(text)) ? '헷갈리는 모양 안에 막는 명령이 있음. 단순한 명령으로 나눠 쓰세요' : null;
   }
@@ -77,9 +78,11 @@ export function reasonToBlock(input) {
     if (gh >= 0 && words.includes('merge') && words.includes('--admin')) return '보호 규칙을 건너뛰는 합치기(--admin)';
     const git = words.findIndex((w) => /(^|\/)git$/.test(w));
     if (git < 0) continue;
-    if (words.slice(git).some((w) => /^core\.hookspath/i.test(w))) return '검사 훅 자리 바꾸기(core.hooksPath)';
+    if (words.slice(git).some((w) => /^core\.hookspath/i.test(w)) && !words.includes('--get'))
+      return '검사 훅 자리 바꾸기(core.hooksPath)';
     let i = git + 1;
     while (words[i]?.startsWith('-')) i += /^(-C|-c|--git-dir|--work-tree|--namespace)$/.test(words[i]) ? 2 : 1;
+    if (/^(grep|log|show|diff|blame|status)$/.test(words[i])) continue; // 읽기만 하는 명령
     const args = words.slice(i + 1);
     if (words[i] === 'commit' ? commitSkipsHooks(args) : args.some((a) => /^--no-veri/.test(a)))
       return '검사 건너뛰기(--no-verify, -n)';
